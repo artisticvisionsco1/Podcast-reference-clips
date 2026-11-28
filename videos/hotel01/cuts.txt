@@ -1,0 +1,5 @@
+# sources/podcast04.mp4 (DOAC, Ryan Montgomery "0day"). hook teaser, then three parts (dead air and the subway-backpack part removed)
+4151.70 4158.55  HOOK: I could enter the building thinking I am Steven Bartlett ... the device would think that I am Steven Bartlett
+4128.00 4160.20  Chameleon Ultra reads access fobs ... the building thinks I'm Steven Bartlett ... RFID blocker
+4193.60 4243.40  card types, hotel keys ... saving credentials ... Steven's question ... reads a card through the wallet
+4282.25 4321.30  this wallet should stop it ... it's not blocking it, maybe a fake ... real RFID wallets work
