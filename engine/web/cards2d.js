@@ -231,7 +231,7 @@ export function listCard(o) {
       ctx.save(); ctx.globalAlpha = ke; ctx.translate((1 - ke) * 60, 0);
       if (o.check !== false) { ctx.save(); ctx.translate(x0 + 30, y - 18); ctx.scale(eBk(k), eBk(k)); ctx.beginPath(); ctx.arc(0, 0, 30, 0, 7); ctx.fillStyle = orangeGrad(ctx, -30, 30); ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 30; ctx.fill();
         ctx.shadowBlur = 0; ctx.strokeStyle = '#2a1204'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-13, 0); ctx.lineTo(-3, 10); ctx.lineTo(14, -10); ctx.stroke(); ctx.restore(); }
-      ctx.font = `800 ${it.px ?? 64}px "Inter Display"`; ctx.fillStyle = '#fffaf2'; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 16; ctx.fillText(it.text, x0 + 90, y);
+      ctx.font = `800 ${it.px ?? 64}px "Inter Display"`; { const mw = W - x0 - 140, tw = ctx.measureText(it.text).width; if (tw > mw) ctx.font = `800 ${Math.floor((it.px ?? 64) * mw / tw)}px "Inter Display"`; } ctx.fillStyle = '#fffaf2'; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 16; ctx.fillText(it.text, x0 + 90, y);
       if (it.sub) { ctx.font = `600 ${Math.max(34, Math.round((it.px ?? 64) * .5))}px Inter`; ctx.fillStyle = 'rgba(255,220,180,.8)'; ctx.fillText(it.sub, x0 + 90, y + (it.px ?? 64) * .72); }
       ctx.restore();
       if (o.tag && it.tagAt != null) { const tk = (lt - it.tagAt) / .3; if (tk > 0) { const P = it.px ?? 64; ctx.save(); if (o.tagBelow) ctx.translate(x0 + 90 + 210, y + (it.sub ? P * 1.75 : P * 1.25)); else ctx.translate(W - 210, y - 18); ctx.rotate(-.06); pill(ctx, o.tag, 0, 0, tk, true); ctx.restore(); } }
@@ -440,6 +440,14 @@ const ICONS = {
   lock: c => { c.roundRect(-65, -15, 130, 105, 14); c.moveTo(-40, -15); c.lineTo(-40, -50); c.arc(0, -50, 40, Math.PI, 0); c.lineTo(40, -15); c.moveTo(0, 25); c.lineTo(0, 50); },
   chat: c => { c.roundRect(-90, -70, 180, 115, 26); c.moveTo(-40, 45); c.lineTo(-55, 85); c.lineTo(-5, 45); c.moveTo(-50, -25); c.lineTo(50, -25); c.moveTo(-50, 5); c.lineTo(20, 5); },
   key: c => { c.moveTo(-30, 0); c.arc(-55, 0, 25, 0, Math.PI * 2); c.moveTo(-30, 0); c.lineTo(90, 0); c.lineTo(90, 25); c.moveTo(60, 0); c.lineTo(60, 22); },
+  camera: c => { c.roundRect(-85, -45, 130, 70, 14); c.moveTo(45, -25); c.lineTo(85, -40); c.lineTo(85, 10); c.lineTo(45, -5);
+    c.moveTo(-20, 25); c.lineTo(-20, 70); c.lineTo(-70, 70); c.moveTo(-40, -10); c.arc(-50, -10, 10, 0, Math.PI * 2); },
+  card: c => { c.roundRect(-90, -60, 180, 120, 16); c.roundRect(-65, -30, 45, 36, 6); c.moveTo(-65, 35); c.lineTo(20, 35);
+    c.moveTo(40, -20); c.arc(30, -20, 10, 0, Math.PI * 2); c.moveTo(55, -32); c.arc(30, -20, 25, -.6, .6); },
+  cookie: c => { c.arc(0, 0, 80, 0, Math.PI * 2); c.moveTo(-18, -30); c.arc(-28, -30, 10, 0, 7); c.moveTo(40, -10); c.arc(30, -10, 10, 0, 7);
+    c.moveTo(-10, 35); c.arc(-20, 35, 10, 0, 7); c.moveTo(42, 40); c.arc(35, 40, 7, 0, 7); },
+  laptop: c => { c.roundRect(-75, -70, 150, 100, 10); c.moveTo(-100, 45); c.lineTo(100, 45); c.lineTo(85, 60); c.lineTo(-85, 60); c.lineTo(-100, 45);
+    c.moveTo(6, -55); c.arc(0, -55, 6, 0, 7); },
   ai: c => { c.roundRect(-75, -60, 150, 120, 30); c.moveTo(-28, -5); c.arc(-35, -5, 7, 0, 7); c.moveTo(42, -5); c.arc(35, -5, 7, 0, 7); c.moveTo(-25, 30); c.lineTo(25, 30); c.moveTo(0, -60); c.lineTo(0, -90); c.moveTo(8, -95); c.arc(0, -95, 8, 0, 7); },
 };
 export function lineIcon(ctx, name, x, y, s, k, a = 1) {
@@ -502,5 +510,142 @@ export function mapCard(o) {
       ctx.save(); const g = ctx.createRadialGradient(x, y, 0, x, y, 130 * eOut(k)); g.addColorStop(0, 'rgba(255,120,20,.65)'); g.addColorStop(1, 'rgba(255,90,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 130, 0, 7); ctx.fill(); ctx.restore();
       ctx.save(); ctx.translate(x, y - 70); ctx.rotate(-.04); pill(ctx, h.label, 0, 0, k * 1.3, true); ctx.restore(); });
     if (o.broker && lt > o.brokerAt) { const k = clamp((lt - o.brokerAt) / .35); ctx.save(); ctx.translate(W / 2, my + mh + 110); ctx.rotate(-.03); pill(ctx, o.broker, 0, 0, k * 1.3, true); ctx.restore(); }
+  };
+}
+
+// ---------- batch 3 cards ----------
+// a "data dossier": a pictogram in a frame, fields fill in one by one (redacted bars that resolve into text),
+// the sources that leaked each one pop in as small pills, then a stamp. o = {title, fields:[{k, v, t}], srcs:[{text, t}], stamp, stampAt}
+export function profileCard(o) {
+  return (ctx, lt, { W, H, warmBg }) => {
+    warmBg(ctx, .5, .36, 1.1);
+    const a = eOut(lt / .3), x0 = 80, y0 = H * (o.y ?? .14), cw = W - 160, ch = 150 + o.fields.length * 140;
+    if (o.title) label(ctx, o.title, W / 2, y0 - 30, 48, a, 'center', 800);
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(24,15,9,.94)'; ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 5; ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 40;
+    ctx.beginPath(); ctx.roundRect(x0, y0, cw, ch, 40); ctx.fill(); ctx.stroke(); ctx.restore();
+    // photo frame + person
+    ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = 'rgba(255,200,150,.45)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(x0 + 40, y0 + 60, 220, 280, 24); ctx.stroke(); ctx.restore();
+    const lit = o.fields.filter(f => lt > f.t).length / o.fields.length;
+    ctx.save(); ctx.globalAlpha = a; person2d(ctx, x0 + 150, y0 + 230, 2.1, lit > 0, clamp(lt / .5)); ctx.restore();
+    if (lit > 0) { const sy = y0 + 50 + 260 * ((lt * .45) % 1); ctx.save(); ctx.globalAlpha = .5 * a; ctx.fillStyle = '#ffb347'; ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 20; ctx.fillRect(x0 + 44, sy, 212, 3); ctx.restore(); }
+    o.fields.forEach((f, i) => {
+      const y = y0 + 95 + i * 140, fx = x0 + 300, k = (lt - f.t) / .45;
+      label(ctx, f.k, fx, y, 34, a * .75, 'left', 700);
+      const bw = cw - 340;
+      if (k <= 0) { ctx.save(); ctx.globalAlpha = .22 * a; ctx.fillStyle = '#f6e6d2'; ctx.beginPath(); ctx.roundRect(fx, y + 22, bw * .8, 48, 10); ctx.fill(); ctx.restore(); return; }
+      const n = Math.ceil(f.v.length * clamp(k)); ctx.save(); ctx.font = '800 62px "Inter Display"'; const fz = Math.min(62, 62 * bw / ctx.measureText(f.v).width);
+      ctx.font = `800 ${Math.floor(fz)}px "Inter Display"`; ctx.fillStyle = '#fffaf2'; ctx.shadowColor = 'rgba(255,106,0,.7)'; ctx.shadowBlur = k < 1 ? 30 : 10; ctx.fillText(f.v.slice(0, n), fx, y + 72); ctx.restore();
+    });
+    (o.srcs || []).forEach((s, i) => { const k = (lt - s.t) / .35; if (k <= 0) return; ctx.save(); ctx.translate(W / 2 + (i % 2 ? 1 : -1) * 0, y0 + ch + 90 + i * 105); ctx.rotate(i % 2 ? .025 : -.025); pill(ctx, s.text, 0, 0, k * 1.2, false); ctx.restore(); });
+    if (o.stamp && lt > o.stampAt) { const k = (lt - o.stampAt) / .3, n = (o.srcs || []).length; ctx.save(); ctx.translate(W / 2, y0 + ch + 90 + n * 105 + 20); ctx.rotate(-.05); pill(ctx, o.stamp, 0, 0, k * 1.4, true); ctx.restore(); }
+  };
+}
+// a search bar types a city name, then a grid of live camera tiles pops in (abstract line-art rooms, LIVE dots)
+// o = {title, query, at, tiles:[{label, t, scene}], stamp, stampAt}
+export function camGridCard(o) {
+  return (ctx, lt, { W, H, warmBg }) => {
+    warmBg(ctx, .5, .4, 1.1);
+    const a = eOut(lt / .3); if (o.title) label(ctx, o.title, W / 2, H * .1, 48, a, 'center', 800);
+    const sy = H * .13, sw = W - 200;
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(30,19,11,.95)'; ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 4; ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 30;
+    ctx.beginPath(); ctx.roundRect(100, sy, sw, 100, 50); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(160, sy + 46, 18, 0, 7); ctx.moveTo(173, sy + 59); ctx.lineTo(188, sy + 74); ctx.stroke();
+    const q = o.query.slice(0, Math.max(0, Math.floor((lt - (o.at ?? .3)) * 14))); ctx.font = '600 44px Inter'; ctx.fillStyle = '#fffaf2'; ctx.textBaseline = 'middle'; ctx.fillText(q, 220, sy + 52);
+    if (Math.floor(lt * 3) % 2 === 0) { ctx.fillStyle = '#ffb347'; ctx.fillRect(224 + ctx.measureText(q).width, sy + 30, 4, 44); }
+    ctx.restore();
+    const tw = 420, th = 300, gx = (W - 2 * tw) / 3, y0 = sy + 150;
+    o.tiles.forEach((T, i) => {
+      const k = (lt - T.t) / .35; if (k <= 0) return; const ke = eOut(k), c = i % 2, r = Math.floor(i / 2), x = gx + c * (tw + gx), y = y0 + r * (th + 40);
+      ctx.save(); ctx.globalAlpha = ke; ctx.translate(x + tw / 2, y + th / 2); const s = .85 + .15 * eBk(k); ctx.scale(s, s); ctx.translate(-tw / 2, -th / 2);
+      ctx.fillStyle = 'rgba(14,10,7,.96)'; ctx.beginPath(); ctx.roundRect(0, 0, tw, th, 18); ctx.fill(); ctx.save(); ctx.clip();
+      ctx.strokeStyle = 'rgba(255,200,150,.42)'; ctx.lineWidth = 4; ctx.beginPath(); const sc = T.scene ?? i % 4;
+      if (sc === 0) { ctx.rect(150, 70, 120, 230); ctx.moveTo(250, 190); ctx.arc(245, 190, 5, 0, 7); ctx.moveTo(0, 300); ctx.lineTo(420, 300); }               // front door
+      else if (sc === 1) { ctx.moveTo(60, 230); ctx.lineTo(60, 170); ctx.lineTo(360, 170); ctx.lineTo(360, 230); ctx.rect(40, 200, 340, 60); ctx.rect(250, 50, 120, 80); } // couch + window
+      else if (sc === 2) { ctx.moveTo(0, 250); ctx.lineTo(420, 210); ctx.rect(80, 120, 70, 110); ctx.rect(260, 100, 90, 120); ctx.moveTo(300, 100); ctx.lineTo(305, 60); } // street
+      else { ctx.rect(70, 160, 280, 90); ctx.moveTo(70, 160); ctx.lineTo(110, 110); ctx.lineTo(390, 110); ctx.lineTo(350, 160); ctx.moveTo(390, 110); ctx.lineTo(390, 200); ctx.lineTo(350, 250); } // desk
+      ctx.stroke();
+      for (let j = 0; j < th; j += 6) { ctx.fillStyle = `rgba(255,200,150,${.025 + .02 * Math.sin(j * .3 + lt * 8)})`; ctx.fillRect(0, j, tw, 2); }
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(255,180,90,.6)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(0, 0, tw, th, 18); ctx.stroke();
+      const bl = .55 + .45 * Math.sin(lt * 6 + i); ctx.fillStyle = `rgba(255,60,30,${bl})`; ctx.shadowColor = '#ff3a10'; ctx.shadowBlur = 20; ctx.beginPath(); ctx.arc(34, 34, 11, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.font = '800 28px Inter'; ctx.fillStyle = '#fffaf2'; ctx.textBaseline = 'middle'; ctx.fillText('LIVE', 54, 35);
+      if (T.label) { ctx.font = '700 26px Inter'; ctx.fillStyle = 'rgba(255,225,190,.85)'; ctx.textAlign = 'right'; ctx.fillText(T.label, tw - 20, th - 26); }
+      ctx.restore();
+    });
+    if (o.stamp && lt > o.stampAt) { const k = (lt - o.stampAt) / .3, rows = Math.ceil(o.tiles.length / 2); ctx.save(); ctx.translate(W / 2, y0 + rows * (th + 40) + 50); ctx.rotate(-.04); pill(ctx, o.stamp, 0, 0, k * 1.4, true); ctx.restore(); }
+  };
+}
+// a settings screen: rows with switches; each switch flips ON at its time (glow + pop). o = {title, head?, rows:[{text, sub?, t}], y?, gap?}
+export function toggleCard(o) {
+  return (ctx, lt, { W, H, warmBg }) => {
+    warmBg(ctx, .5, .38, 1.1);
+    const a = eOut(lt / .3), x0 = 90, w = W - 180, gap = o.gap ?? 190, y0 = H * (o.y ?? .15), ph = 70 + o.rows.length * gap;
+    if (o.title) label(ctx, o.title, W / 2, y0 - 30, 48, a, 'center', 800);
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(24,15,9,.94)'; ctx.strokeStyle = 'rgba(255,180,90,.7)'; ctx.lineWidth = 4; ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 30;
+    ctx.beginPath(); ctx.roundRect(x0, y0, w, ph, 40); ctx.fill(); ctx.stroke(); ctx.restore();
+    o.rows.forEach((R, i) => {
+      const y = y0 + 35 + i * gap + gap / 2, ra = a * clamp((lt - (R.show ?? 0)) / .3), on = eIO((lt - R.t) / .3), pop = lt > R.t ? Math.sin(clamp((lt - R.t) / .35) * Math.PI) : 0;
+      if (i) { ctx.save(); ctx.globalAlpha = a * .5; ctx.fillStyle = 'rgba(255,200,150,.18)'; ctx.fillRect(x0 + 40, y - gap / 2, w - 80, 2); ctx.restore(); }
+      ctx.save(); ctx.globalAlpha = ra; ctx.font = '800 50px "Inter Display"'; const tw = w - 300, fz = Math.min(50, 50 * tw / ctx.measureText(R.text).width); ctx.font = `800 ${Math.floor(fz)}px "Inter Display"`;
+      ctx.fillStyle = on > .5 ? '#fffaf2' : 'rgba(246,230,210,.7)'; ctx.textBaseline = 'middle'; ctx.fillText(R.text, x0 + 50, R.sub ? y - 20 : y);
+      if (R.sub) { ctx.font = '600 32px Inter'; ctx.fillStyle = 'rgba(255,210,170,.75)'; ctx.fillText(R.sub, x0 + 50, y + 32); }
+      const sx = x0 + w - 190, sw = 140, sh = 76; ctx.translate(sx + sw / 2, y); ctx.scale(1 + .12 * pop, 1 + .12 * pop); ctx.translate(-sw / 2, -sh / 2);
+      ctx.fillStyle = on > 0 ? `rgba(${40 + 215 * on},${30 + 110 * on},${20 - 10 * on},1)` : 'rgba(80,60,48,.9)'; if (on > 0) { ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 40 * on; }
+      ctx.beginPath(); ctx.roundRect(0, 0, sw, sh, sh / 2); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = '#fff6ea'; ctx.beginPath(); ctx.arc(sh / 2 + (sw - sh) * on, sh / 2, sh / 2 - 7, 0, 7); ctx.fill();
+      ctx.restore();
+    });
+    if (o.pill && lt > o.pillAt) { ctx.save(); ctx.translate(W / 2, y0 + ph + 90); ctx.rotate(-.04); pill(ctx, o.pill, 0, 0, (lt - o.pillAt) / .3 * 1.3, true); ctx.restore(); }
+  };
+}
+// a token slides down through a stack of security gates; each gate is struck through as it passes
+// o = {title, token, at, gates:[{text, t}], stamp, stampAt}
+export function bypassCard(o) {
+  return (ctx, lt, { W, H, warmBg }) => {
+    warmBg(ctx, .5, .38, 1.1);
+    const a = eOut(lt / .3), y0 = H * .14, gap = 230, gw = W - 240;
+    if (o.title) label(ctx, o.title, W / 2, y0 - 20, 48, a, 'center', 800);
+    const gy = i => y0 + 190 + i * gap;
+    o.gates.forEach((g, i) => {
+      const y = gy(i), passed = clamp((lt - g.t) / .35), ap = a * clamp((lt - (o.at ?? 0) - i * .15) / .3);
+      ctx.save(); ctx.globalAlpha = ap; ctx.fillStyle = 'rgba(30,19,11,.94)'; ctx.strokeStyle = passed > 0 ? 'rgba(255,120,60,.55)' : '#ffb347'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.roundRect(W / 2 - gw / 2, y - 70, gw, 140, 34); ctx.fill(); ctx.stroke();
+      ctx.font = '800 64px "Inter Display"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = passed > 0 ? 'rgba(246,230,210,.55)' : '#fffaf2'; ctx.fillText(g.text, W / 2 + 30, y + 2);
+      lineIcon(ctx, 'lock', W / 2 - gw / 2 + 90, y, .5, 1, passed > 0 ? .45 : 1);
+      if (passed > 0) { const tw = ctx.measureText(g.text).width + 60; ctx.strokeStyle = '#ff5a1a'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.shadowColor = '#ff3a00'; ctx.shadowBlur = 30;
+        ctx.beginPath(); ctx.moveTo(W / 2 + 30 - tw / 2, y + 4); ctx.lineTo(W / 2 + 30 - tw / 2 + tw * eOut(passed), y + 4); ctx.stroke(); }
+      ctx.restore();
+    });
+    // token position: between gates, by time
+    const ts = [o.at ?? 0, ...o.gates.map(g => g.t)], ys = [y0 + 60, ...o.gates.map((g, i) => gy(i))];
+    let ty = ys[0]; for (let i = 1; i < ts.length; i++) { if (lt >= ts[i]) ty = ys[i]; else { const k = eIO((lt - ts[i - 1]) / (ts[i] - ts[i - 1])); ty = ys[i - 1] + (ys[i] - ys[i - 1]) * clamp(k); break; } }
+    if (lt > ts[ts.length - 1]) ty = ys[ys.length - 1] + Math.min(1, (lt - ts[ts.length - 1]) / .6) * 150;
+    if (lt > (o.at ?? 0)) { ctx.save(); ctx.translate(W - 150, ty); lineIcon(ctx, o.icon ?? 'cookie', 0, 0, .7, clamp((lt - (o.at ?? 0)) / .6)); ctx.restore();
+      if (o.token) label(ctx, o.token, W - 150, ty + 100, 30, a, 'center', 800); }
+    if (o.stamp && lt > o.stampAt) { ctx.save(); ctx.translate(W / 2, gy(o.gates.length) + 80); ctx.rotate(-.04); pill(ctx, o.stamp, 0, 0, (lt - o.stampAt) / .3 * 1.4, true); ctx.restore(); }
+  };
+}
+// a crowd in the stands; a face-recognition box sweeps across, locks on one man ("MATCH"), then links fan out to pills
+// o = {title, at, matchAt, hot?, links:[{text, t}], score?}
+export function faceIdCard(o) {
+  return (ctx, lt, { W, H, warmBg }) => {
+    warmBg(ctx, .5, .34, 1.1);
+    const a = eOut(lt / .3), y0 = H * .2; if (o.title) label(ctx, o.title, W / 2, y0 - 60, 48, a, 'center', 800);
+    const P = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 6 - (r % 2); c++) P.push([140 + c * 160 + (r % 2) * 80, y0 + 120 + r * 215]);
+    const hot = o.hot ?? 8, matched = lt > o.matchAt;
+    P.forEach(([x, y], i) => { ctx.save(); ctx.globalAlpha = a * (matched && i !== hot ? .55 : 1); person2d(ctx, x, y, 1.55, matched && i === hot, clamp((lt - o.matchAt) / .3)); ctx.restore(); });
+    // scanning box: wanders over faces until the match, then snaps to the hot one
+    const [hx, hy] = P[hot]; let bx, by;
+    if (!matched) { const u = Math.max(0, lt - (o.at ?? .3)) * 1.6, j = Math.floor(u) % P.length, f = eIO(u % 1), [x1, y1] = P[j], [x2, y2] = P[(j + 5) % P.length]; bx = x1 + (x2 - x1) * f; by = y1 + (y2 - y1) * f; }
+    else { const k = eOut((lt - o.matchAt) / .3); bx = hx; by = hy; }
+    if (lt > (o.at ?? .3)) { const s = matched ? 1 + .25 * (1 - eOut((lt - o.matchAt) / .4)) : 1, bw = 160 * s, by0 = by - 62;
+      ctx.save(); ctx.strokeStyle = matched ? '#ffd08a' : 'rgba(255,190,120,.8)'; ctx.lineWidth = 5; ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = matched ? 40 : 18;
+      const L = 30; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => { const cx = bx + sx * bw / 2, cy = by0 + sy * bw / 2; ctx.beginPath(); ctx.moveTo(cx - sx * L, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy - sy * L); ctx.stroke(); });
+      ctx.restore();
+      if (matched) pill(ctx, o.score ?? 'MATCH', hx, by0 - bw / 2 - 50, (lt - o.matchAt) / .3 * 1.2, true); }
+    const ly = y0 + 120 + 3 * 215 + 60;
+    (o.links || []).forEach((L, i) => { const k = (lt - L.t) / .35; if (k <= 0) return; const tx = W / 2, ty = ly + i * 115;
+      const pts = []; for (let j = 0; j <= 20; j++) { const u = j / 20; pts.push([hx + (tx - 260 - hx) * u, hy + 40 + (ty - hy - 40) * u]); } ctx.save(); ctx.globalAlpha = .7; glowLine(ctx, pts, eOut(k), 4); ctx.restore();
+      pill(ctx, L.text, tx, ty, k * 1.2, i === o.links.length - 1); });
   };
 }

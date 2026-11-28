@@ -1,4 +1,4 @@
 # sources/podcast04.mp4 (DOAC, Ryan Montgomery "0day"). hook teaser, then two parts
-1483.90 1489.05  HOOK: Pegasus is: you put in a phone number, you hit enter
-1400.30 1452.75  iPhones are different ... zero-day exploits ... secure enclave ... your phone is not completely safe ... everything can be hacked
-1463.30 1515.20  if powerful people want into your phone ... NSO Group, Pegasus ... full access, no indication ... camera, texts, calls
+1483.90 1489.50  HOOK: Pegasus is: you put in a phone number, you hit enter
+1400.30 1452.92  iPhones are different ... zero-day exploits ... secure enclave ... your phone is not completely safe ... everything can be hacked
+1463.30 1515.44  if powerful people want into your phone ... NSO Group, Pegasus ... full access, no indication ... camera, texts, calls
