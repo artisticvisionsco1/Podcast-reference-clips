@@ -15,15 +15,16 @@ export default async () => ({
     face(26.9, 47.5, { in: { type: 'whip', dur: .35 }, punch: [{ t: 29.17 - 26.9, s: 1.08 }, { t: 39.43 - 26.9, s: 1.08 }, { t: 44.27 - 26.9, s: 1.1 }] }),
     face(47.5, 58.2083, { punch: [{ t: 50.83 - 47.5, s: 1.08 }, { t: 57.29 - 47.5, s: 1.1 }] }),
     face(58.2083, 66.0, { in: { type: 'whip', dur: .35 }, punch: [{ t: 60.12 - 58.2083, s: 1.08 }, { t: 61.7 - 58.2083, s: 1.1 }] }),
-    { kind: '2d', t0: 66.0, t1: 72.8, in: { type: 'whip', dur: .4 }, draw: iconed(wordCard({ title: 'THE MOST FAMOUS SPYWARE', word: 'PEGASUS', at: 70.8 - 66.0, px: 180,
-      sub: 'made by NSO Group, Israel', subAt: .3 }), { n: 'eye', at: .5, y: .64, s: 2.2 }) },
+    { kind: '2d', t0: 66.0, t1: 72.8, in: { type: 'whip', dur: .4 }, draw: iconed(wordCard({ title: 'A COMPANY IN ISRAEL CALLED', word: 'NSO GROUP', at: .2, px: 150,
+      sub: 'they sell one famous spyware', subAt: 1.6, pill: 'PEGASUS', pillAt: 70.8 - 66.0 }), { n: 'eye', at: .5, y: .64, s: 2.2 }) },
     { kind: '2d', t0: 72.8, t1: 77.4, in: { type: 'whip', dur: .35 }, draw: counterCard({ label: 'NUMBERS ON A LEAKED TARGET LIST', to: 50000, suf: '+', px: 200, at: .3, dur: 1.0, y: .3,
       sub: 'THE PEGASUS PROJECT, 2021', subAt: 1.4, sub2: 'JOURNALISTS, ACTIVISTS, LEADERS', sub2At: 2.4 }) },
     face(77.4, 84.0, { in: { type: 'whip', dur: .35 }, punch: [{ t: 78.86 - 77.4, s: 1.08 }, { t: 83.62 - 77.4, s: 1.1 }] }),
     face(84.0, A, { punch: [{ t: 87.48 - 84.0, s: 1.08 }, { t: 92.78 - 84.0, s: 1.1 }] }),
-    { kind: '2d', t0: A, t1: Z, in: { type: 'whip', dur: .4 }, draw: iconed(listCard({ title: 'RUNNING BEHIND THE SCENES, IT CAN', y: .19, gap: 190, check: false, tag: 'NO SIGN AT ALL', tagBelow: true, items: [
-      { t: 101.28 - A, text: 'LOOK THROUGH YOUR CAMERA', px: 54 }, { t: 102.1 - A, text: 'READ YOUR TEXTS', px: 62 },
-      { t: 103.24 - A, text: 'DOWNLOAD YOUR PHOTOS', px: 58 }, { t: 105.8 - A, text: 'LISTEN TO YOUR CALLS', px: 58, tagAt: 105.9 - A + .3 }] }), { n: 'phone', at: .6, y: .8, s: 1.6 }) },
+    { kind: '2d', t0: A, t1: Z, in: { type: 'whip', dur: .4 }, draw: iconed(listCard({ title: 'ONCE PEGASUS IS ON YOUR PHONE', y: .17, gap: 175, check: false, items: [
+      { t: 97.2 - A, text: 'IT RUNS BEHIND THE SCENES', px: 54, sub: "you won't see a thing" }, { t: 101.28 - A, text: 'LOOK THROUGH YOUR CAMERA', px: 54 },
+      { t: 102.1 - A, text: 'READ YOUR TEXTS', px: 62 }, { t: 103.24 - A, text: 'DOWNLOAD YOUR PHOTOS', px: 58 },
+      { t: 105.8 - A, text: 'LISTEN TO YOUR CALLS', px: 58 }] }), { n: 'phone', at: .6, y: .8, s: 1.6 }) },
     { kind: '2d', t0: Z, t1: 110.375, in: { type: 'whip', dur: .4 }, draw: iconed(toggleCard({ title: 'IF YOU COULD BE A TARGET', y: .2, gap: 220, rows: [
       { text: 'LOCKDOWN MODE', sub: 'Settings → Privacy & Security', t: 1.0 },
       { text: 'UPDATE iOS RIGHT AWAY', sub: 'updates close these holes', t: 2.3 }] }), { n: 'shield', at: .5, y: .62, s: 2.0 }) },
