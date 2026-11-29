@@ -13,15 +13,15 @@ export default async () => ({
     { kind: '2d', t0: 12.9, t1: 20.9, in: { type: 'whip', dur: .4 }, draw: iconed(wordCard({ title: 'A HARDWARE KEY CALLED A', word: 'YUBIKEY', at: .2, px: 170,
       sub: 'a new code every press', subAt: 1.0, pill: 'APPLE SUGGESTS ONE', pillAt: 16.78 - 12.9 }), { n: 'key', at: .6, y: .66, s: 2.2 }) },
     face(20.9, 34.6, { in: { type: 'whip', dur: .35 }, punch: [{ t: 21.9 - 20.9, s: 1.08 }, { t: 26.5 - 20.9, s: 1.08 }, { t: 33.3 - 20.9, s: 1.08 }] }),
-    face(34.6, 38.2, { punch: [{ t: 36.96 - 34.6, s: 1.08 }] }),
-    { kind: '2d', t0: 38.2, t1: 46.9, in: { type: 'whip', dur: .4 }, draw: iconed(listCard({ title: 'TO GET IN, YOU NEED ALL 3', y: .2, gap: 200, items: [
-      { t: 40.88 - 38.2, text: 'A TEXT MESSAGE CODE', px: 60 }, { t: 42.52 - 38.2, text: 'YOUR PASSWORD', px: 62 },
-      { t: 43.3 - 38.2, text: 'THE YUBIKEY', px: 62 }] }), { n: 'lock', at: .6, y: .72, s: 1.9 }) },
+    face(34.6, 40.4, { punch: [{ t: 36.96 - 34.6, s: 1.08 }] }),
+    { kind: '2d', t0: 40.4, t1: 46.9, in: { type: 'whip', dur: .4 }, draw: iconed(listCard({ title: 'TO GET IN, YOU NEED ALL 3', y: .2, gap: 200, items: [
+      { t: 40.88 - 40.4, text: 'A TEXT MESSAGE CODE', px: 60 }, { t: 42.52 - 40.4, text: 'YOUR PASSWORD', px: 62 },
+      { t: 43.3 - 40.4, text: 'THE YUBIKEY', px: 62 }] }), { n: 'lock', at: .6, y: .72, s: 1.9 }) },
     face(46.9, 57.2, { in: { type: 'whip', dur: .35 }, punch: [{ t: 50.76 - 46.9, s: 1.08 }, { t: 55.52 - 46.9, s: 1.1 }] }),
     face(57.2, 69.4, { punch: [{ t: 60.68 - 57.2, s: 1.08 }, { t: 68.6 - 57.2, s: 1.1 }] }),
     face(69.4, C, { punch: [{ t: 71.54 - 69.4, s: 1.08 }] }),
     { kind: '2d', t0: C, t1: 89.3, in: { type: 'whip', dur: .4 }, draw: iconed(listCard({ title: 'WHY YOU STAY LOGGED IN', y: .2, gap: 200, check: false, items: [
-      { t: 77.62 - C, text: 'CLOSE THE BROWSER', px: 62 }, { t: 81.72 - C, text: 'OPEN IT AGAIN', px: 62 },
+      { t: 75.1 - C, text: 'CLOSE THE BROWSER', px: 62 }, { t: 81.72 - C, text: 'OPEN IT AGAIN', px: 62 },
       { t: 85.02 - C, text: 'STILL LOGGED IN', px: 66, sub: 'that is a session cookie' }] }), { n: 'cookie', at: 86.54 - C, y: .72, s: 1.9 }) },
     face(89.3, B, { in: { type: 'whip', dur: .35 }, punch: [{ t: 91.84 - 89.3, s: 1.08 }, { t: 95.76 - 89.3, s: 1.1 }] }),
     { kind: '2d', t0: B, t1: 112.6, in: { type: 'whip', dur: .4 }, draw: bypassCard({ title: 'SWAP IN A STOLEN SESSION', token: 'YOUR COOKIE', at: .3, gates: [
@@ -39,6 +39,7 @@ export default async () => ({
     { t0: 25.65, t1: 29.4, lines: [[{ w: 'is that a', k: 's', at: 26.26 }], [{ w: 'fingerprint scanner?', k: 'sc', at: 26.5 }]] },
     { t0: 29.45, t1: 34.6, lines: [[{ w: 'tap it with your finger', k: 's', at: 32.02 }], [{ w: 'it makes the number', k: 'bo', at: 33.3 }]] },
     { t0: 34.65, t1: 38.2, lines: [[{ w: 'it changes every time', k: 's', at: 35.8 }], [{ w: 'you press the button', k: 'bo', at: 36.96 }]] },
+    { t0: 38.25, t1: 40.4, lines: [[{ w: 'in conjunction with', k: 'bo', at: 38.6 }]] },
     { t0: 46.95, t1: 53.0, lines: [[{ w: 'know what credentials', k: 's', at: 49.98 }], [{ w: 'are out there', k: 'bo', at: 50.76 }]] },
     { t0: 53.05, t1: 57.2, lines: [[{ w: 'are you familiar with', k: 's', at: 54.84 }], [{ w: 'sessions and cookies?', k: 'hl', at: 55.52 }]] },
     { t0: 57.25, t1: 62.9, lines: [[{ w: 'when a computer', k: 's', at: 59.94 }], [{ w: 'gets infected', k: 'bo', at: 60.68 }]] },
