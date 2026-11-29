@@ -16,13 +16,16 @@ export default async () => ({
       { t: 42.2 - 39.625, text: 'A MIFARE DOOR FOB', px: 62 }, { t: 45.94 - 39.625, text: 'A VISA CARD', px: 62 },
       { t: 47.94 - 39.625, text: 'A HOTEL KEY', px: 62 }, { t: 50.28 - 39.625, text: 'ANOTHER HOTEL KEY', px: 62, sub: 'from last night' }] }), { n: 'card', at: .6, y: .76, s: 1.8 }) },
     face(52.0, 65.4, { in: { type: 'whip', dur: .35 }, punch: [{ t: 53.76 - 52.0, s: 1.08 }, { t: 64.42 - 52.0, s: 1.1 }] }),
-    // covers a DOAC context box (~65.6–76.1 s)
-    { kind: '2d', t0: 65.4, t1: 79.4, in: { type: 'whip', dur: .4 }, draw: iconed(wordCard({ title: 'IF HE BRUSHES PAST YOUR KEY CARD', word: 'YOUR HOTEL ROOM', at: 76.6 - 65.4, px: 120,
-      sub: 'some keys need cracking: a fast PC does it', subAt: .3, pill: 'YEAH, DEFINITELY.', pillAt: 77.08 - 65.4 }), { n: 'key', at: .6, y: .68, s: 2.0 }) },
+    // covers a DOAC context box (~65.6–76.1 s); 4 beats instead of one static word
+    { kind: '2d', t0: 65.4, t1: 79.4, in: { type: 'whip', dur: .4 }, draw: iconed(listCard({ title: 'HOW HE GETS INTO YOUR ROOM', y: .19, gap: 200, items: [
+      { t: 66.1 - 65.4, text: 'SOME KEYS NEED A CRACK', px: 60 }, { t: 68.3 - 65.4, text: 'A FAST PC DOES IT QUICKLY', px: 56 },
+      { t: 72.4 - 65.4, text: 'HE BRUSHES PAST YOUR CARD', px: 56 }, { t: 76.6 - 65.4, text: 'YOUR HOTEL ROOM OPENS', px: 58, sub: 'Ryan: "yeah, definitely"' }] }), { n: 'key', at: .6, y: .8, s: 1.8 }) },
     face(79.4, 88.375, { in: { type: 'whip', dur: .35 }, punch: [{ t: 80.44 - 79.4, s: 1.08 }, { t: 87.5 - 79.4, s: 1.1 }] }),
     // covers a DOAC context box (~89.5–100 s)
-    { kind: '2d', t0: 88.375, t1: 101.3, in: { type: 'whip', dur: .4 }, draw: banCard({ title: 'LIVE TEST: AN "RFID-BLOCKING" WALLET', word: 'BLOCKS READERS', at: 98.98 - 88.375,
-      sub: 'IT READ RIGHT THROUGH IT' }) },
+    { kind: '2d', t0: 88.375, t1: 98.9, in: { type: 'whip', dur: .4 }, draw: iconed(listCard({ title: 'LIVE TEST ON CAMERA', y: .19, gap: 200, check: false, items: [
+      { t: 90.0 - 88.375, text: 'STEVEN\'S "RFID-BLOCKING" WALLET', px: 50 }, { t: 94.6 - 88.375, text: 'A CREDIT CARD GOES INSIDE', px: 56 },
+      { t: 96.3 - 88.375, text: 'ONE TAP...', px: 66 }] }), { n: 'card', at: .6, y: .74, s: 1.9 }) },
+    { kind: '2d', t0: 98.9, t1: 101.3, in: { type: 'whip', dur: .3 }, draw: banCard({ title: 'THE WALLET', word: 'BLOCKS READERS', at: .15, sub: 'IT READ RIGHT THROUGH IT' }) },
     face(101.3, 113.4, { in: { type: 'whip', dur: .35 }, punch: [{ t: 102.74 - 101.3, s: 1.08 }, { t: 108.43 - 101.3, s: 1.1 }] }),
     { kind: '2d', t0: 113.4, t1: 127.708, in: { type: 'whip', dur: .4 }, draw: iconed(listCard({ title: 'PROTECT YOUR CARDS', y: .19, gap: 220, items: [
       { t: 115.15 - 113.4, text: 'GET A REAL RFID WALLET', px: 60, sub: 'a metal lining blocks readers' },
