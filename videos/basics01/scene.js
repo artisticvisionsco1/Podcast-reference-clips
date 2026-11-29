@@ -10,9 +10,10 @@ export default async () => ({
     face(0, 6.875, { in: null, punch: [{ t: 2.57, s: 1.08 }, { t: 5.57, s: 1.1 }], overlay: bannerOverlay('YOUR MAC CAN BE HACKED TOO', 6.8) }),
     face(6.875, 20.6, { in: { type: 'whip', dur: .35 }, punch: [{ t: 12.11 - 6.875, s: 1.08 }, { t: 17.29 - 6.875, s: 1.08 }] }),
     face(20.6, 25.4, { punch: [{ t: 24.87 - 20.6, s: 1.1 }] }),
-    { kind: '2d', t0: 25.4, t1: 36.2, in: { type: 'whip', dur: .4 }, draw: iconed(listCard({ title: 'STEP 1: A VPN', y: .2, gap: 230, items: [
+    { kind: '2d', t0: 25.4, t1: 36.2, in: { type: 'whip', dur: .4 }, draw: iconed(listCard({ title: 'STEP 1: A VPN', y: .2, gap: 210, items: [
+      { t: 27.4 - 25.4, text: 'A VIRTUAL PRIVATE NETWORK', px: 56 },
       { t: 28.99 - 25.4, text: 'HIDES YOUR IP ADDRESS', px: 62 },
-      { t: 33.29 - 25.4, text: "YOUR ISP CAN'T TRACK YOU", px: 58, sub: 'or sell what you browse' }] }), { n: 'shield', at: .6, y: .66, s: 2.1 }) },
+      { t: 33.29 - 25.4, text: "YOUR ISP CAN'T TRACK YOU", px: 58, sub: 'or sell what you browse' }] }), { n: 'shield', at: .6, y: .72, s: 2.0 }) },
     face(36.2, 47.6, { in: { type: 'whip', dur: .35 }, punch: [{ t: 41.19 - 36.2, s: 1.08 }, { t: 45.67 - 36.2, s: 1.08 }] }),
     { kind: '2d', t0: 47.6, t1: 56.0, in: { type: 'whip', dur: .4 }, draw: iconed(wordCard({ title: 'STEP 2', word: 'ANTIVIRUS', at: 49.83 - 47.6, px: 160,
       sub: 'Steven: "even on a Mac?"', subAt: 52.43 - 47.6, pill: 'YES, EVEN ON A MAC', pillAt: 53.69 - 47.6 }), { n: 'laptop', at: .6, y: .66, s: 2.1 }) },
