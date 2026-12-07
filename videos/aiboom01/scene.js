@@ -22,10 +22,10 @@ export default async () => ({
       { t: 33.92 - 33.0, text: 'STARVES OTHER SECTORS', px: 58 },
       { t: 36.68 - 33.0, text: 'MAKES BORROWING PRICIER', px: 56 },
       { t: 38.38 - 33.0, text: 'FOR EVERY OTHER INDUSTRY', px: 54 }] }) },
-    face(40.9, 52.4, { in: W, punch: [{ t: 42.4 - 40.9, s: 1.08 }, { t: 46.02 - 40.9, s: 1.1 }, { t: 49.44 - 40.9, s: 1.08 }] }),
-    { kind: '2d', t0: 52.4, t1: 68.9, in: WC, draw: barsCard({ title: "TECH SHARE OF US GDP GROWTH", y: .16, bars: [
-      { label: '2023', v: 4 / 36, t: 54.72 - 52.4, note: '~4%' }, { label: '2024', v: 8 / 36, t: 58.58 - 52.4, note: '~8%' },
-      { label: '2025', v: 30 / 36, t: 62.5 - 52.4, note: '~30%', hot: true }, { label: 'EARLY 2026', v: 34 / 36, t: 64.18 - 52.4, note: '~34%', hot: true }] }) },
+    face(40.9, 50.5, { in: W, punch: [{ t: 42.4 - 40.9, s: 1.08 }, { t: 46.02 - 40.9, s: 1.1 }, { t: 49.44 - 40.9, s: 1.08 }] }),
+    { kind: '2d', t0: 50.5, t1: 68.9, in: WC, draw: barsCard({ title: "TECH SHARE OF US GDP GROWTH", y: .16, bars: [
+      { label: '2023', v: 4 / 36, t: 51.04 - 50.5, note: '~4%' }, { label: '2024', v: 8 / 36, t: 58.58 - 50.5, note: '~8%' },
+      { label: '2025', v: 30 / 36, t: 62.5 - 50.5, note: '~30%', hot: true }, { label: 'EARLY 2026', v: 34 / 36, t: 64.18 - 50.5, note: '~34%', hot: true }] }) },
     face(68.9, 74.6, { in: W, punch: [{ t: 71.7 - 68.9, s: 1.08 }, { t: 72.52 - 68.9, s: 1.1 }] }),
     face(74.6, 84.0833, { punch: [{ t: 75.86 - 74.6, s: 1.1 }, { t: 79.68 - 74.6, s: 1.08 }] }),
     face(84.0833, 95.5, { in: W, punch: [{ t: 85.56 - 84.0833, s: 1.08 }, { t: 87.02 - 84.0833, s: 1.08 }, { t: 90.2 - 84.0833, s: 1.08 }] }),
@@ -46,7 +46,7 @@ export default async () => ({
     { t0: 24.35, t1: 28.4, lines: [[{ w: 'as an investor', k: 's', at: 24.82 }], [{ w: 'pay very close attention', k: 'bo', at: 26.22 }]] },
     { t0: 28.45, t1: 33.0, lines: [[{ w: 'that much capital', k: 's', at: 28.1 + .4 }], [{ w: 'on one thing', k: 'hl', at: 32.0 }]] },
     { t0: 40.95, t1: 44.6, lines: [[{ w: 'implications for', k: 's', at: 41.66 }], [{ w: 'the treasury', k: 'bo', at: 43.94 }]] },
-    { t0: 44.65, t1: 52.4, lines: [[{ w: 'compete with hyperscalers', k: 'hl', at: 46.02 }], [{ w: 'for money', k: 's', at: 49.06 }]] },
+    { t0: 44.65, t1: 50.45, lines: [[{ w: 'compete with hyperscalers', k: 'hl', at: 46.02 }], [{ w: 'for money', k: 's', at: 49.06 }]] },
     { t0: 68.95, t1: 74.6, lines: [[{ w: 'long since surpassed', k: 's', at: 70.92 }], [{ w: 'the 1999 peak', k: 'sc', at: 72.28 }]] },
     { t0: 74.65, t1: 84.0833, lines: [[{ w: 'we are in', k: 's', at: 74.68 }], [{ w: 'uncharted waters', k: 'hl', at: 75.86 }]] },
     { t0: 84.15, t1: 88.3, lines: [[{ w: "I've been doing this", k: 's', at: 84.68 }], [{ w: 'for 38 years', k: 'sc', at: 85.4 }]] },
