@@ -6,7 +6,8 @@ Writes renders/<name>.mp4
 import sys, os, json, subprocess, numpy as np, wave
 name = sys.argv[1]
 root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-music = sys.argv[2] if len(sys.argv) > 2 else f"{root}/assets/music/vastness.mp3"
+# owner 2026-12-07: NO background music by default; pass a music file as the 2nd arg to add a bed
+music = sys.argv[2] if len(sys.argv) > 2 else None
 SR = 48000
 ev = json.load(open(f"{root}/out/{name}.events.json"))
 dur = ev["duration"]; N = int(dur * SR) + SR
@@ -71,6 +72,9 @@ mus = (f"[2:a]atrim=0:{dur + .5},aformat=channel_layouts=stereo,highpass=f=90,lo
        "[m0][vs]sidechaincompress=threshold=0.03:ratio=5:attack=30:release=400[m];")
 fx = "[3:a]aformat=channel_layouts=stereo,highpass=f=60,lowpass=f=7500,volume=1.0[f0];[f0][vs2]sidechaincompress=threshold=0.06:ratio=2.5:attack=15:release=250[f];"
 mix = "[v][m][f]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.93:level=false[a]"
+if music is None:  # voice + sfx only
+    voice = voice.replace("asplit=3[v][vs][vs2];", "asplit=2[v][vs2];"); mus = ""; music = fxp
+    mix = "[v][f]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.93:level=false[a]"
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{root}/out/{name}.silent.mp4", "-i", vpath,
                 "-i", music, "-i", fxp, "-filter_complex", voice + mus + fx + mix,
                 "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", out], check=True)
