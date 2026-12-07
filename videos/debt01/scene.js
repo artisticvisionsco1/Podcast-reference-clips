@@ -53,7 +53,7 @@ export default async () => ({
     { t0: 83.25, t1: 89.9, lines: [[{ w: 'every time somebody tried', k: 's', at: 84.46 }], [{ w: 'it kept going up', k: 'bo', at: 87.38 }]] },
     { t0: 99.35, t1: 102.0, lines: [[{ w: "this isn't", k: 's', at: 99.54 }], [{ w: 'sustainable', k: 'hl', at: 100.58 }]] },
     { t0: 102.05, t1: 106.2, lines: [[{ w: 'everybody hates this chart', k: 's', at: 102.24 }], [{ w: 'very painful', k: 'bo', at: 105.52 }]] },
-    { t0: 106.25, t1: 109.0, lines: [[{ w: 'the crossover point', k: 'sc', at: 109.14 - .5 }]] },
+    { t0: 106.25, t1: 109.0, lines: [[{ w: 'the crossover point', k: 'bo', at: 109.14 - .5 }]] },
     { t0: 131.05, t1: 134.1, lines: [[{ w: 'expect everything', k: 's', at: 132.32 }], [{ w: 'to turn out okay', k: 'bo', at: 133.16 }]] },
     { t0: 134.15, t1: 138.9, lines: [[{ w: 'there has to be', k: 's', at: 135.42 }], [{ w: 'a reckoning', k: 'hl', at: 137.2 }]] },
     { t0: 143.15, t1: 149.1667, lines: [[{ w: 'you have to have', k: 's', at: 146.46 }], [{ w: 'a train wreck in the bond market', k: 'hl', at: 148.24 }]] },
