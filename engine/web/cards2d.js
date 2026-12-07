@@ -649,3 +649,80 @@ export function faceIdCard(o) {
       pill(ctx, L.text, tx, ty, k * 1.2, i === o.links.length - 1); });
   };
 }
+
+// ---------- batch 4 cards (finance) ----------
+// two lines draw on across years, then a marker where they cross. o = {title, sub?, at, dur, years:[y0,y1], max,
+// a:{label, pts:[[year,v]...]}, b:{label, pts}, crossYear?, crossAt?, cross?:'pill text', unit?}
+export function lineChartCard(o) {
+  return (ctx, lt, { W, H, warmBg }) => {
+    warmBg(ctx, .5, .38, 1.1);
+    const a = eOut(lt / .3), L = 130, R = W - 90, T = H * (o.top ?? .2), B = T + 760;
+    if (o.title) label(ctx, o.title, W / 2, T - 90, 50, a, 'center', 800);
+    if (o.sub) label(ctx, o.sub, W / 2, T - 36, 32, a * .8, 'center', 600);
+    grid(ctx, L, T, R - L, B - T, a);
+    const [y0, y1] = o.years, X = y => L + (R - L) * (y - y0) / (y1 - y0), Y = v => B - (B - T) * v / o.max;
+    for (let i = 0; i <= 4; i++) label(ctx, `${Math.round(o.max * i / 4)}${o.unit ?? '%'}`, L - 18, Y(o.max * i / 4) + 12, 30, a * .8, 'right', 700);
+    label(ctx, String(y0), L, B + 56, 34, a, 'left', 800); label(ctx, String(y1), R, B + 56, 34, a, 'right', 800);
+    const k = eIO((lt - o.at) / o.dur), ye = y0 + (y1 - y0) * k;
+    const path = s => { const out = []; for (let i = 0; i < s.pts.length - 1; i++) { const [ya, va] = s.pts[i], [yb, vb] = s.pts[i + 1];
+      for (let j = 0; j < 12; j++) { const yy = ya + (yb - ya) * j / 12; if (yy > ye) return out; out.push([X(yy), Y(va + (vb - va) * j / 12)]); } }
+      const [yl, vl] = s.pts[s.pts.length - 1]; if (yl <= ye) out.push([X(yl), Y(vl)]); return out; };
+    if (k > 0) {
+      const pb = path(o.b); if (pb.length > 1) { ctx.save(); ctx.globalAlpha = .9; ctx.lineJoin = ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,240,220,.85)'; ctx.lineWidth = 7;
+        ctx.beginPath(); pb.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.restore();
+        const [bx, by] = pb[pb.length - 1]; label(ctx, o.b.label, Math.min(bx, R - 10), by - 30, 34, 1, 'right', 800); }
+      const pa = path(o.a); if (pa.length > 1) { const [ax, ay] = glowLine(ctx, pa, 1, 10); dot(ctx, ax, ay, 13); label(ctx, o.a.label, Math.min(ax, R - 10), ay + 62, 34, 1, 'right', 800); }
+    }
+    if (o.crossYear && lt > o.crossAt) { const kk = clamp((lt - o.crossAt) / .4), x = X(o.crossYear), y = Y(o.crossV ?? o.max * .6);
+      ctx.save(); ctx.globalAlpha = kk; ctx.strokeStyle = '#ffd08a'; ctx.lineWidth = 5; ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 40; ctx.setLineDash([14, 12]);
+      ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, B); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(x, y, 60 * (1.4 - .4 * eOut(kk)), 0, 7); ctx.stroke(); ctx.restore();
+      if (o.cross) { ctx.save(); ctx.translate(W / 2, B + 160); ctx.rotate(-.03); pill(ctx, o.cross, 0, 0, kk * 1.3, true); ctx.restore(); } }
+  };
+}
+// a live savings calculator: two rows (rate -> pot) whose pots count up as years tick by, with a bar each.
+// o = {title, sub, at, dur, years, rows:[{label, pct, pot, hot?}], pill?, pillAt?}
+export function calcCard(o) {
+  return (ctx, lt, { W, H, warmBg }) => {
+    warmBg(ctx, .5, .38, 1.1);
+    const a = eOut(lt / .3), x0 = 110, w = W - 220, y0 = H * (o.y ?? .15);
+    if (o.title) label(ctx, o.title, W / 2, y0, 50, a, 'center', 800);
+    if (o.sub) label(ctx, o.sub, W / 2, y0 + 54, 32, a * .85, 'center', 600);
+    const lastT = Math.max(0, ...o.rows.map(r => lt - o.at >= (r.t ?? 0) ? (r.t ?? 0) : 0)), k = clamp((lt - o.at - lastT) / o.dur), yr = Math.round(o.years * k), max = Math.max(...o.rows.map(r => r.pot));
+    const g = o.growth ?? .06, f = n => n <= 0 ? 0 : (Math.pow(1 + g, n) - 1) / (Math.pow(1 + g, o.years) - 1);
+    label(ctx, `YEAR ${yr}`, W / 2, y0 + 150, 44, clamp((lt - o.at + .2) / .3), 'center', 800);
+    o.rows.forEach((r, i) => { const t0 = o.at + (r.t ?? 0), y = y0 + 260 + i * 300, ka = clamp((lt - t0 + .4) / .3); if (ka <= 0) return;
+      const pot = r.pot * f(o.years * clamp((lt - t0) / o.dur));
+      label(ctx, r.label, x0, y, 54, ka, 'left', 800);
+      ctx.save(); ctx.globalAlpha = ka; ctx.fillStyle = 'rgba(255,200,150,.1)'; ctx.beginPath(); ctx.roundRect(x0, y + 30, w, 80, 40); ctx.fill();
+      ctx.fillStyle = r.hot ? orangeGrad(ctx, y + 30, y + 110) : 'rgba(255,230,200,.75)'; if (r.hot) { ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 36; }
+      ctx.beginPath(); ctx.roundRect(x0, y + 30, Math.max(80, w * pot / max), 80, 40); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.globalAlpha = ka; ctx.translate(x0 + w, y + 200); bigNum(ctx, '$' + Math.round(pot).toLocaleString('en-US'), 0, 0, 92, 1, 'right'); ctx.restore(); });
+    if (o.pill && lt > o.pillAt) { const kk = clamp((lt - o.pillAt) / .3); ctx.save(); ctx.translate(W / 2, y0 + 260 + o.rows.length * 300 + 40); ctx.rotate(-.03); pill(ctx, o.pill, 0, 0, kk * 1.3, true); ctx.restore(); }
+  };
+}
+// Earth with satellites on rings; at o.crashAt two collide and debris multiplies (the Kessler effect)
+// o = {title, at, n?, crashAt, stamp?, stampAt?, rows?:[{text,t}]}
+export function orbitCard(o) {
+  return (ctx, lt, { W, H, warmBg }) => {
+    warmBg(ctx, .5, .36, 1.1);
+    const a = eOut(lt / .3), cx = W / 2, cy = H * (o.y ?? .4), R0 = 150;
+    if (o.title) label(ctx, o.title, W / 2, H * .12, 50, a, 'center', 800);
+    ctx.save(); ctx.globalAlpha = a; const g = ctx.createRadialGradient(cx - 40, cy - 40, 10, cx, cy, R0); g.addColorStop(0, 'rgba(255,190,120,.55)'); g.addColorStop(1, 'rgba(120,50,10,.25)');
+    ctx.fillStyle = g; ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 5; ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 50; ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+    const rings = [[260, .1], [330, -.35], [400, .25]];
+    rings.forEach(([r, tilt]) => { ctx.save(); ctx.globalAlpha = a * .35; ctx.strokeStyle = '#ffd8a8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy, r, r * .42, tilt, 0, 7); ctx.stroke(); ctx.restore(); });
+    const n = o.n ?? 26, ka = clamp((lt - o.at) / 1.5); let sd = 3; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const crash = o.crashAt != null ? lt - o.crashAt : -1;
+    for (let i = 0; i < n; i++) { if (i / n > ka) break; const [r, tilt] = rings[i % 3], ph = rnd() * 7, sp = (.25 + rnd() * .2) * (i % 2 ? 1 : -1);
+      const th = ph + lt * sp, ex = Math.cos(th) * r, ey = Math.sin(th) * r * .42, x = cx + ex * Math.cos(tilt) - ey * Math.sin(tilt), y = cy + ex * Math.sin(tilt) + ey * Math.cos(tilt);
+      ctx.save(); ctx.fillStyle = '#fff1d0'; ctx.shadowColor = '#ff7a10'; ctx.shadowBlur = 20; ctx.fillRect(x - 7, y - 4, 14, 8); ctx.restore(); }
+    if (crash > 0) { const px = cx + 300, py = cy - 120, kk = clamp(crash / .25);
+      ctx.save(); ctx.globalAlpha = 1 - clamp((crash - .3) / .6); const fl = ctx.createRadialGradient(px, py, 0, px, py, 120 * kk); fl.addColorStop(0, 'rgba(255,240,200,.95)'); fl.addColorStop(1, 'rgba(255,90,0,0)'); ctx.fillStyle = fl; ctx.beginPath(); ctx.arc(px, py, 120, 0, 7); ctx.fill(); ctx.restore();
+      const m = Math.min(160, Math.floor(8 * Math.pow(2.2, crash))); let s2 = 9; const r2 = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647;
+      for (let j = 0; j < m; j++) { const ang = r2() * 7, sp = 60 + r2() * 260, life = crash - (j / 8) * .15; if (life <= 0) continue;
+        const d = sp * Math.min(life, 4), x = px + Math.cos(ang) * d - life * 40, y = py + Math.sin(ang) * d * .7 + life * 20;
+        ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = j % 5 ? '#ffb347' : '#fff1d0'; ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 14; ctx.fillRect(x - 3, y - 3, 6, 6); ctx.restore(); } }
+    (o.rows ?? []).forEach((r, i) => label(ctx, r.text, W / 2, cy + 560 + i * 70, i ? 40 : 52, clamp((lt - r.t) / .3), 'center', 800));
+    if (o.stamp && lt > o.stampAt) { const kk = clamp((lt - o.stampAt) / .3); ctx.save(); ctx.translate(W / 2, cy + 470); ctx.rotate(-.04); pill(ctx, o.stamp, 0, 0, kk * 1.3, true); ctx.restore(); }
+  };
+}
