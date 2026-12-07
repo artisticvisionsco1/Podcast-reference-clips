@@ -716,13 +716,13 @@ export function orbitCard(o) {
     for (let i = 0; i < n; i++) { if (i / n > ka) break; const [r, tilt] = rings[i % 3], ph = rnd() * 7, sp = (.25 + rnd() * .2) * (i % 2 ? 1 : -1);
       const th = ph + lt * sp, ex = Math.cos(th) * r, ey = Math.sin(th) * r * .42, x = cx + ex * Math.cos(tilt) - ey * Math.sin(tilt), y = cy + ex * Math.sin(tilt) + ey * Math.cos(tilt);
       ctx.save(); ctx.fillStyle = '#fff1d0'; ctx.shadowColor = '#ff7a10'; ctx.shadowBlur = 20; ctx.fillRect(x - 7, y - 4, 14, 8); ctx.restore(); }
-    if (crash > 0) { const px = cx + 300, py = cy - 120, kk = clamp(crash / .25);
+    if (crash > 0) { const px = cx + 230, py = cy - 110, kk = clamp(crash / .25);
       ctx.save(); ctx.globalAlpha = 1 - clamp((crash - .3) / .6); const fl = ctx.createRadialGradient(px, py, 0, px, py, 120 * kk); fl.addColorStop(0, 'rgba(255,240,200,.95)'); fl.addColorStop(1, 'rgba(255,90,0,0)'); ctx.fillStyle = fl; ctx.beginPath(); ctx.arc(px, py, 120, 0, 7); ctx.fill(); ctx.restore();
       const m = Math.min(160, Math.floor(8 * Math.pow(2.2, crash))); let s2 = 9; const r2 = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647;
       for (let j = 0; j < m; j++) { const ang = r2() * 7, sp = 60 + r2() * 260, life = crash - (j / 8) * .15; if (life <= 0) continue;
         const d = sp * Math.min(life, 4), x = px + Math.cos(ang) * d - life * 40, y = py + Math.sin(ang) * d * .7 + life * 20;
-        ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = j % 5 ? '#ffb347' : '#fff1d0'; ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 14; ctx.fillRect(x - 3, y - 3, 6, 6); ctx.restore(); } }
-    (o.rows ?? []).forEach((r, i) => label(ctx, r.text, W / 2, cy + 560 + i * 70, i ? 40 : 52, clamp((lt - r.t) / .3), 'center', 800));
-    if (o.stamp && lt > o.stampAt) { const kk = clamp((lt - o.stampAt) / .3); ctx.save(); ctx.translate(W / 2, cy + 470); ctx.rotate(-.04); pill(ctx, o.stamp, 0, 0, kk * 1.3, true); ctx.restore(); }
+        ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = j % 5 ? '#ffb347' : '#fff1d0'; ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 14; ctx.fillRect(x - 5, y - 5, 10, 10); ctx.restore(); } }
+    (o.rows ?? []).forEach((r, i) => label(ctx, r.text, W / 2, cy + 600 + i * 80, i ? 44 : 52, clamp((lt - r.t) / .3), 'center', 800));
+    if (o.stamp && lt > o.stampAt) { const kk = clamp((lt - o.stampAt) / .3); ctx.save(); ctx.translate(W / 2, cy + 470 - 30); ctx.rotate(-.04); pill(ctx, o.stamp, 0, 0, kk * 1.3, true); ctx.restore(); }
   };
 }
