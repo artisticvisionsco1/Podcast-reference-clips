@@ -10,12 +10,12 @@ export default async () => ({
   joins: [12.75, 35.625, 90.8333],
   shots: [
     face(0, 12.75, { in: null, punch: [{ t: 3.74, s: 1.08 }, { t: 9.68, s: 1.1 }], overlay: bannerOverlay('AI IS ALREADY HITTING YOUNG GRADS', 12.6) }),
-    face(12.75, 22.4, { in: W, punch: [{ t: 17.24 - 12.75, s: 1.08 }, { t: 21.3 - 12.75, s: 1.1 }] }),
-    { kind: '2d', t0: 22.4, t1: 35.625, in: WC, draw: iconed(listCard({ title: 'THE BIG QUESTION', y: .2, gap: 200, check: false, items: [
-      { t: .3, text: 'AI KEEPS GETTING BETTER', px: 58 },
-      { t: 26.36 - 22.4, text: 'WHAT HAPPENS TO THE ECONOMY?', px: 50 },
-      { t: 32.58 - 22.4, text: 'AND TO OUR JOBS?', px: 60 },
-      { t: 35.04 - 22.4, text: '"ALREADY HAPPENING"', px: 62 }] }), { n: 'ai', at: .6, y: .74, s: 1.8 }) },
+    face(12.75, 21.2, { in: W, punch: [{ t: 17.24 - 12.75, s: 1.08 }, { t: 21.3 - 12.75, s: 1.1 }] }),
+    { kind: '2d', t0: 21.2, t1: 35.625, in: WC, draw: iconed(listCard({ title: 'THE BIG QUESTION', y: .2, gap: 200, check: false, items: [
+      { t: .3, text: 'AI CRACKS THE HARDEST MATH', px: 54 },
+      { t: 26.36 - 21.2, text: 'WHAT HAPPENS TO THE ECONOMY?', px: 50 },
+      { t: 32.58 - 21.2, text: 'AND TO OUR JOBS?', px: 60 },
+      { t: 35.04 - 21.2, text: '"ALREADY HAPPENING"', px: 62 }] }), { n: 'ai', at: .6, y: .74, s: 1.8 }) },
     { kind: '2d', t0: 35.625, t1: 49.2, in: WC, draw: listCard({ title: 'WHO MEASURES AI AND JOBS', y: .2, gap: 220, items: [
       { t: 35.96 - 35.625, text: 'DAVID AUTOR', px: 66, sub: 'MIT economist' },
       { t: 39.26 - 35.625, text: 'DARON ACEMOGLU', px: 64, sub: 'MIT, won the 2024 economics Nobel' },
@@ -44,7 +44,6 @@ export default async () => ({
     { t0: 5.65, t1: 9.6, lines: [[{ w: 'for young', k: 's', at: 6.5 }], [{ w: 'college graduates', k: 'hl', at: 7.28 }]] },
     { t0: 9.65, t1: 12.75, lines: [[{ w: 'much more difficult', k: 'bo', at: 9.68 }], [{ w: 'than 3 years ago', k: 's', at: 10.88 }]] },
     { t0: 12.8, t1: 17.9, lines: [[{ w: 'these models', k: 's', at: 16.4 }], [{ w: 'get better', k: 'bo', at: 16.96 }]] },
-    { t0: 17.95, t1: 22.4, lines: [[{ w: 'the hardest', k: 's', at: 21.18 }], [{ w: 'math problems', k: 'sc', at: 21.54 }]] },
     { t0: 49.25, t1: 55.0, lines: [[{ w: 'almost universally', k: 's', at: 50.0 }], [{ w: 'demonstrable evidence', k: 'bo', at: 53.16 }]] },
     { t0: 55.05, t1: 62.2, lines: [[{ w: 'young college graduates', k: 'hl', at: 56.32 }], [{ w: 'much more difficult', k: 's', at: 59.1 }]] },
     { t0: 62.25, t1: 69.3, lines: [[{ w: 'reflected in', k: 's', at: 63.02 }], [{ w: 'the mixed data', k: 'bo', at: 65.78 }]] },
