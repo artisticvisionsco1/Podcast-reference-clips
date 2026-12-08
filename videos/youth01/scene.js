@@ -19,7 +19,8 @@ export default async () => ({
     { kind: '2d', t0: 35.625, t1: 49.2, in: WC, draw: listCard({ title: 'WHO MEASURES AI AND JOBS', y: .2, gap: 220, items: [
       { t: 35.96 - 35.625, text: 'DAVID AUTOR', px: 66, sub: 'MIT economist' },
       { t: 39.26 - 35.625, text: 'DARON ACEMOGLU', px: 64, sub: 'MIT, won the 2024 economics Nobel' },
-      { t: 40.64 - 35.625, text: 'NICHOLAS BLOOM', px: 64, sub: 'Stanford economist' }] }) },
+      { t: 40.64 - 35.625, text: 'NICHOLAS BLOOM', px: 64, sub: 'Stanford economist' },
+      { t: 47.58 - 35.625, text: 'ALL STUDY AI vs JOBS', px: 60 }] }) },
     face(49.2, 62.2, { in: W, punch: [{ t: 53.16 - 49.2, s: 1.08 }, { t: 56.32 - 49.2, s: 1.1 }, { t: 59.64 - 49.2, s: 1.08 }] }),
     face(62.2, 69.3, { punch: [{ t: 65.14 - 62.2, s: 1.08 }] }),
     { kind: '2d', t0: 69.3, t1: 84.2, in: WC, draw: listCard({ title: 'HOW TO SEE IT IN THE DATA', y: .2, gap: 210, items: [

@@ -21,9 +21,10 @@ export default async () => ({
       { t: 58.62 - 46.4, text: 'JUNK-BOND SPREADS 2-3X', px: 56 },
       { t: 63.6 - 46.4, text: 'COVID: RESCUE PROGRAMS', px: 56, sub: 'stopped companies from defaulting' }] }) },
     face(67.0, 90.4, { in: W, punch: [{ t: 69.8 - 67, s: 1.08 }, { t: 75.04 - 67, s: 1.1 }, { t: 79.9 - 67, s: 1.08 }, { t: 87.82 - 67, s: 1.08 }] }),
-    { kind: '2d', t0: 90.4, t1: 113.0, in: WC, draw: listCard({ title: 'THE 2 LONGEST US RECESSIONS', y: .2, gap: 210, items: [
-      { t: 91.5 - 90.4, text: 'RAILROAD BOOM', px: 64, sub: 'the only spending like today\'s AI boom' },
-      { t: 105.88 - 90.4, text: 'SPENDING STOPPED', px: 62 },
+    { kind: '2d', t0: 90.4, t1: 113.0, in: WC, draw: listCard({ title: 'THE 2 LONGEST US RECESSIONS', y: .2, gap: 185, items: [
+      { t: 91.5 - 90.4, text: 'THE RAILROAD BOOM', px: 64 },
+      { t: 100.64 - 90.4, text: 'SAME SCALE AS AI SPENDING', px: 54 },
+      { t: 105.88 - 90.4, text: 'SPENDING STOPPED TWICE', px: 56 },
       { t: 107.28 - 90.4, text: '1880s + 1890s', px: 66 },
       { t: 109.44 - 90.4, text: 'THE ECONOMY SEIZED UP', px: 56 }] }) },
     { kind: '2d', t0: 113.0, t1: 117.5, in: WC, draw: counterCard({ label: 'ONE OF THEM LASTED', from: 0, to: 10, suf: ' YEARS', at: 114.4 - 113, dur: .9, px: 170, y: .32 }) },
