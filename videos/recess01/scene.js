@@ -31,7 +31,7 @@ export default async () => ({
     face(117.5, 121.2, { in: W, punch: [{ t: 119.86 - 117.5, s: 1.08 }] }),
     { kind: '2d', t0: 121.2, t1: 133.458, in: WC, draw: barsCard({ title: 'DOT-COM BUBBLE VS AI BOOM', y: .26, bars: [
       { label: 'FIBER UNLIT (2001)', v: .95, t: 125.58 - 121.2, note: '95%' },
-      { label: 'DATA CENTERS EMPTY (NOW)', v: .01, t: 131.28 - 121.2, note: '1%', hot: true }] }) },
+      { label: 'EMPTY DATA CENTERS', v: .01, t: 131.28 - 121.2, note: '1%', hot: true }] }) },
   ],
   lockups: [
     L(0, 5.9, 'no real', 's', 2.8, 'recession in 20 years', 'bo', 3.92),
