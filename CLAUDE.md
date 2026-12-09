@@ -25,6 +25,12 @@ This account is **completely separate** from the other two channels:
 - Credit the original podcast in the post caption.
 - **No background music** (owner, 2026-12-07): the audio is voice + soft whooshes/impacts only. `engine/tools/audio.py` adds no music unless a music file is passed as its 2nd arg.
 
+## Quality + captions rules (owner, 2026-12-09: TikTok flagged low quality; captions were missing words)
+- **Word-by-word captions on every clip**: `captions: true` in scene.js (engine/web/captions.js, from words.json). Old keyword lockups are not drawn when captions are on; their hl/bo/sc/b words become caption keywords.
+- Quality: `grain: 0`, `punchToggle: true` (punches go in/out, never compound), face zoom 1.0→1.05, punches ≤1.07. Encode is 2-pass HEVC (engine/tools/encode.sh), ~94 MB.
+- The biggest quality factor is the source: ask the owner for the highest-quality download (4K, or 1080p with a high bitrate). podcast03–05 were 1080p at only ~1 Mbps.
+- Prep: SR only on face-shot ranges (`--sr-ranges`).
+
 ## Layout
 - `research/`: reference account studies and transcripts.
 - `videos/<name>/`: per-video work (script, voice, timings, scene).

@@ -3,36 +3,36 @@
 // classes. The ATM/bank-teller comparison (tellers didn't vanish) may not hold forever. Dark source frames
 // (clip ~8.1-12.8, ~72.3-74.3) are covered by cards.
 import { listCard, wordCard, counterCard, barsCard, bannerOverlay } from '/web/cards2d.js';
-const face = (t0, t1, o = {}) => ({ kind: 'face', t0, t1, src: t0, zoom: { from: 1.04, to: 1.1 }, focus: { x: .5, y: .3 }, in: o.in ?? { type: 'zoomin', dur: .3 }, ...o });
+const face = (t0, t1, o = {}) => ({ kind: 'face', t0, t1, src: t0, zoom: { from: 1.0, to: 1.05 }, focus: { x: .5, y: .3 }, in: o.in ?? { type: 'zoomin', dur: .3 }, ...o });
 const W = { type: 'whip', dur: .35 }, WC = { type: 'whip', dur: .4 };
 const L = (t0, t1, a, ka, ta, b, kb, tb) => ({ t0, t1, lines: [[{ w: a, k: ka, at: ta }], [{ w: b, k: kb, at: tb }]] });
 export default async () => ({
-  duration: 141.5, faceFps: 24, vignette: .38, leak: .3, grain: 8, cardFx: true,
+  duration: 141.5, faceFps: 24, vignette: .38, leak: .3, grain: 0, cardFx: true, captions: true, punchToggle: true,
   joins: [6.6667],
   shots: [
-    face(0, 6.6667, { in: null, punch: [{ t: 1.02, s: 1.08 }, { t: 5.76, s: 1.1 }], overlay: bannerOverlay('WHY AI LABS REALLY BUILD AI', 6.5) }),
+    face(0, 6.6667, { in: null, punch: [{ t: 1.02, s: 1.06 }, { t: 5.76, s: 1.07 }], overlay: bannerOverlay('WHY AI LABS REALLY BUILD AI', 6.5) }),
     { kind: '2d', t0: 6.6667, t1: 17.0, in: WC, draw: listCard({ title: 'IF AI KEEPS ITS PROMISE', y: .2, gap: 210, items: [
       { t: 9.32 - 6.6667, text: 'FRONTIER LABS DELIVER', px: 58 },
       { t: 13.76 - 6.6667, text: 'AN AGE OF ABUNDANCE', px: 58 },
       { t: 15.72 - 6.6667, text: 'AI DOES ALL THE WORK', px: 58 }] }) },
-    face(17.0, 26.6, { in: W, punch: [{ t: 20.68 - 17, s: 1.08 }, { t: 24.14 - 17, s: 1.1 }] }),
-    face(26.6, 41.9, { punch: [{ t: 27.66 - 26.6, s: 1.08 }, { t: 32.4 - 26.6, s: 1.1 }, { t: 38.16 - 26.6, s: 1.08 }] }),
+    face(17.0, 26.6, { in: W, punch: [{ t: 20.68 - 17, s: 1.06 }, { t: 24.14 - 17, s: 1.07 }] }),
+    face(26.6, 41.9, { punch: [{ t: 27.66 - 26.6, s: 1.06 }, { t: 32.4 - 26.6, s: 1.07 }, { t: 38.16 - 26.6, s: 1.06 }] }),
     { kind: '2d', t0: 41.9, t1: 51.9, in: WC, draw: listCard({ title: 'HOW HE SAYS IT GETS SOLD', y: .2, gap: 220, check: false, items: [
       { t: .3, text: 'BUILD A WEALTH MACHINE', px: 58 },
       { t: 47.16 - 41.9, text: 'ADD A "HUMANITY" STORY', px: 58 },
       { t: 49.34 - 41.9, text: '...AFTER THE FACT', px: 62 }] }) },
-    face(51.9, 62.0, { in: W, punch: [{ t: 54.5 - 51.9, s: 1.08 }, { t: 61.02 - 51.9, s: 1.1 }] }),
-    face(62.0, 71.2, { punch: [{ t: 66.82 - 62, s: 1.08 }, { t: 68.64 - 62, s: 1.1 }] }),
+    face(51.9, 62.0, { in: W, punch: [{ t: 54.5 - 51.9, s: 1.06 }, { t: 61.02 - 51.9, s: 1.07 }] }),
+    face(62.0, 71.2, { punch: [{ t: 66.82 - 62, s: 1.06 }, { t: 68.64 - 62, s: 1.07 }] }),
     { kind: '2d', t0: 71.2, t1: 84.4, in: WC, draw: listCard({ title: 'THE REAL MOTIVES', y: .2, gap: 200, items: [
       { t: 72.54 - 71.2, text: 'MONEY', px: 74 }, { t: 73.74 - 71.2, text: 'POWER', px: 74 }, { t: 75.68 - 71.2, text: 'STATUS', px: 74 },
       { t: 79.76 - 71.2, text: 'A COMMS TEAM SELLS IT', px: 56, sub: 'to make it palatable to the public' }] }) },
-    face(84.4, 94.2, { in: W, punch: [{ t: 87.18 - 84.4, s: 1.08 }, { t: 93.22 - 84.4, s: 1.1 }] }),
+    face(84.4, 94.2, { in: W, punch: [{ t: 87.18 - 84.4, s: 1.06 }, { t: 93.22 - 84.4, s: 1.07 }] }),
     { kind: '2d', t0: 94.2, t1: 112.6, in: WC, draw: listCard({ title: 'LAW FIRMS ARE ALREADY ADJUSTING', y: .2, gap: 210, items: [
       { t: 97.6 - 94.2, text: 'SMALLER JUNIOR HIRING CLASSES', px: 50 },
       { t: 103.48 - 94.2, text: 'AI DRAFTS PLEADINGS', px: 58 },
       { t: 107.22 - 94.2, text: 'AND SUMMARY JUDGMENTS', px: 58 },
       { t: 109.7 - 94.2, text: 'FEWER JUNIORS FIX THE MISTAKES', px: 48 }] }) },
-    face(112.6, 130.4, { in: W, punch: [{ t: 118.56 - 112.6, s: 1.08 }, { t: 121.6 - 112.6, s: 1.1 }, { t: 128.5 - 112.6, s: 1.08 }] }),
+    face(112.6, 130.4, { in: W, punch: [{ t: 118.56 - 112.6, s: 1.06 }, { t: 121.6 - 112.6, s: 1.07 }, { t: 128.5 - 112.6, s: 1.06 }] }),
     { kind: '2d', t0: 130.4, t1: 141.5, in: WC, draw: wordCard({ title: 'THE FAMOUS COMEBACK', word: 'ATMs', at: 132.3 - 130.4 - .2, px: 180,
       sub: "didn't kill bank teller jobs", subAt: 133.3 - 130.4, pill: 'TAKEAWAY: LEARN THE AI TOOLS NOW', pillAt: 136.92 - 130.4 }) },
   ],

@@ -7,6 +7,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { drawLockup } from '/web/lockup.js';
+import { buildChunks, keywordSet, drawCaptions } from '/web/captions.js';
 
 export const W = 1080, H = 1920, FPS = 30;
 export const C = { bg0: '#0b0703', bg1: '#2e1c07', amber: '#ff9a1f', glow: '#ff6a00', white: '#fff6ea' };
@@ -84,7 +85,11 @@ async function renderFace(V, shot, lt, ctx) {
   const ff = SC.faceFps; const n = Math.max(1, ff ? Math.floor(srcT * ff + 1e-4) + 1 : Math.round(srcT * FPS) + 1);
   const img = await loadImg(`/videos/${V}/frames/${String(n).padStart(5, '0')}.jpg`);
   let s = lerp(shot.zoom?.from ?? 1, shot.zoom?.to ?? 1.06, ease.inOut(lt / (shot.t1 - shot.t0)));
-  for (const p of shot.punch || []) if (lt >= p.t) { const pk = ease.out(clamp((lt - p.t) / .12)); s *= lerp(1, p.s, pk); }
+  if (SC.punchToggle) {  // punch in, next punch back out: max extra zoom = one punch
+    const ps = (shot.punch || []).filter(p => lt >= p.t);
+    if (ps.length) { const p = ps[ps.length - 1], pk = ease.out(clamp((lt - p.t) / .12)); const inn = ps.length % 2 === 1;
+      const prevS = ps.length > 1 ? (inn ? 1 : ps[ps.length - 2].s) : 1; s *= lerp(prevS, inn ? p.s : 1, pk); }
+  } else for (const p of shot.punch || []) if (lt >= p.t) { const pk = ease.out(clamp((lt - p.t) / .12)); s *= lerp(1, p.s, pk); }
   const fx = shot.focus?.x ?? .5, fy = shot.focus?.y ?? .4;
   ctx.save(); ctx.translate(W * fx, H * fy); ctx.scale(s, s); ctx.translate(-W * fx, -H * fy);
   ctx.drawImage(img, 0, 0, W, H); ctx.restore();
@@ -178,6 +183,7 @@ function vignette(ctx, k = .55) {
 }
 let grainC;
 function grain(ctx, t) {
+  if ((SC?.grain ?? 9) <= 0) return;
   if (!grainC) { grainC = []; for (let i = 0; i < 6; i++) { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); const d = x.createImageData(W, H); const ga = SC?.grain ?? 9; for (let j = 0; j < d.data.length; j += 4) { const v = 128 + (Math.random() + Math.random() - 1) * 127; d.data[j] = d.data[j + 1] = d.data[j + 2] = v; d.data[j + 3] = ga; } x.putImageData(d, 0, 0); grainC.push(c); } }
   ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.drawImage(grainC[Math.floor(t * FPS) % 6], 0, 0, W, H); ctx.restore();
 }
@@ -239,14 +245,15 @@ async function compose(c, t) {
       const e = ease.inOut(k); c.drawImage(bufB, -W * e, 0); c.drawImage(bufA, W * (1 - e), 0);
     } else await drawShot(c, cur, t);
   }
-  for (const L of SC.lockups || []) drawLockup(c, L, t, W, H);
+  for (const L of SC.lockups || []) if (!SC._chunks || L.keep) drawLockup(c, L, t, W, H);
   vignette(c, SC.vignette ?? .4);
+  if (SC._chunks) drawCaptions(c, t, SC._chunks, SC._kw, { W, H, y: H * (cur.kind === 'face' ? (SC.capY ?? .66) : (SC.capYCard ?? .79)) });
 }
 // motion blur: average sub-frames (180-degree shutter) whenever something moves fast
 const subBuf = mk();
 function needsBlur(t) {
   for (const s of SC.shots) { if (s.in && t >= s.t0 - .02 && t < s.t0 + (s.in.dur ?? .3) + .03) return 8; if (t >= s.t0 && t < s.t0 + .55 && (s.kind === '3d' || s.kind === 'stack')) return 4; if (s.kind === 'stack' && s.cards?.some(cd => t >= s.t0 + cd.at && t < s.t0 + cd.at + .45)) return 5; }
-  for (const L of SC.lockups || []) for (const r of L.lines.flat()) if ((r.k === 'b' || r.k === 'bo') && t >= r.at && t < r.at + .2) return 3;
+  if (!SC._chunks) for (const L of SC.lockups || []) for (const r of L.lines.flat()) if ((r.k === 'b' || r.k === 'bo') && t >= r.at && t < r.at + .2) return 3;
   return 1;
 }
 export async function frame(t) {
@@ -269,11 +276,15 @@ export async function boot(name) {
   SC = await mod.default({ THREE, W, H, C, ease, prog, clamp, lerp, warmBg });
   // captions never hang over a cut: end each lockup .2 s before its shot ends (unless keep)
   for (const L of SC.lockups || []) { if (L.keep) continue; const sh = SC.shots.find(x => L.t0 >= x.t0 - .05 && L.t0 < x.t1); if (sh && sh !== SC.shots[SC.shots.length - 1]) L.t1 = Math.min(L.t1, sh.t1 - .2); }
+  if (SC.captions) {  // word-by-word captions from words.json
+    const words = await (await fetch(`/videos/${name}/words.json`)).json();
+    SC._chunks = buildChunks(words, SC.captions === true ? {} : SC.captions); SC._kw = keywordSet(SC);
+  }
   window.SCENE_INFO = { duration: SC.duration };
   window.SCENE_EVENTS = { duration: SC.duration,
     transitions: SC.shots.filter(x => x.in).map(x => ({ t: x.t0, type: x.in.type })),
     shots: SC.shots.map(x => ({ t: x.t0, kind: x.kind, cards: (x.cards || []).map(c => x.t0 + c.at) })),
     sfxGain: SC.sfxGain ?? 1, joins: SC.joins || [], runs: (SC.lockups || []).flatMap(L => L.lines.flat().map(r => ({ t: r.at, k: r.k, w: r.w }))), sfx: SC.sfx || [] };
   window.renderFrame = async t => { await frame(t); };
-  window.grab = () => out.toDataURL('image/jpeg', 0.93);
+  window.grab = () => out.toDataURL('image/jpeg', 0.96);
 }

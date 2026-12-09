@@ -3,26 +3,26 @@
 // market for young college grads is much harder than 3 years ago; blue-collar and nursing jobs aren't hit. Unemployed
 // young people are "poisonous" to society. Source DOAC boxes (clip ~22.6-35.4, ~69.4-82.1) are covered by cards.
 import { listCard, wordCard, iconed, bannerOverlay } from '/web/cards2d.js';
-const face = (t0, t1, o = {}) => ({ kind: 'face', t0, t1, src: t0, zoom: { from: 1.04, to: 1.1 }, focus: { x: .5, y: .3 }, in: o.in ?? { type: 'zoomin', dur: .3 }, ...o });
+const face = (t0, t1, o = {}) => ({ kind: 'face', t0, t1, src: t0, zoom: { from: 1.0, to: 1.05 }, focus: { x: .5, y: .3 }, in: o.in ?? { type: 'zoomin', dur: .3 }, ...o });
 const W = { type: 'whip', dur: .35 }, WC = { type: 'whip', dur: .4 };
 export default async () => ({
-  duration: 139.333, faceFps: 24, vignette: .38, leak: .3, grain: 8, cardFx: true,
+  duration: 139.333, faceFps: 24, vignette: .38, leak: .3, grain: 0, cardFx: true, captions: true, punchToggle: true,
   joins: [12.75, 35.625, 90.8333],
   shots: [
-    face(0, 12.75, { in: null, punch: [{ t: 3.74, s: 1.08 }, { t: 9.68, s: 1.1 }], overlay: bannerOverlay('AI IS ALREADY HITTING YOUNG GRADS', 12.6) }),
-    face(12.75, 21.2, { in: W, punch: [{ t: 17.24 - 12.75, s: 1.08 }, { t: 21.3 - 12.75, s: 1.1 }] }),
+    face(0, 12.75, { in: null, punch: [{ t: 3.74, s: 1.06 }, { t: 9.68, s: 1.07 }], overlay: bannerOverlay('AI IS ALREADY HITTING YOUNG GRADS', 12.6) }),
+    face(12.75, 21.2, { in: W, punch: [{ t: 17.24 - 12.75, s: 1.06 }, { t: 21.3 - 12.75, s: 1.07 }] }),
     { kind: '2d', t0: 21.2, t1: 35.625, in: WC, draw: iconed(listCard({ title: 'THE BIG QUESTION', y: .2, gap: 200, check: false, items: [
       { t: .3, text: 'AI CRACKS THE HARDEST MATH', px: 54 },
       { t: 26.36 - 21.2, text: 'WHAT HAPPENS TO THE ECONOMY?', px: 50 },
       { t: 32.58 - 21.2, text: 'AND TO OUR JOBS?', px: 60 },
-      { t: 35.04 - 21.2, text: '"ALREADY HAPPENING"', px: 62 }] }), { n: 'ai', at: .6, y: .74, s: 1.8 }) },
+      { t: 35.04 - 21.2, text: '"ALREADY HAPPENING"', px: 62 }] }), { n: 'ai', at: .6, y: .6, s: 1.6 }) },
     { kind: '2d', t0: 35.625, t1: 49.2, in: WC, draw: listCard({ title: 'WHO MEASURES AI AND JOBS', y: .2, gap: 220, items: [
       { t: 35.96 - 35.625, text: 'DAVID AUTOR', px: 66, sub: 'MIT economist' },
       { t: 39.26 - 35.625, text: 'DARON ACEMOGLU', px: 64, sub: 'MIT, won the 2024 economics Nobel' },
       { t: 40.64 - 35.625, text: 'NICHOLAS BLOOM', px: 64, sub: 'Stanford economist' },
       { t: 47.58 - 35.625, text: 'ALL STUDY AI vs JOBS', px: 60 }] }) },
-    face(49.2, 62.2, { in: W, punch: [{ t: 53.16 - 49.2, s: 1.08 }, { t: 56.32 - 49.2, s: 1.1 }, { t: 59.64 - 49.2, s: 1.08 }] }),
-    face(62.2, 69.3, { punch: [{ t: 65.14 - 62.2, s: 1.08 }] }),
+    face(49.2, 62.2, { in: W, punch: [{ t: 53.16 - 49.2, s: 1.06 }, { t: 56.32 - 49.2, s: 1.07 }, { t: 59.64 - 49.2, s: 1.06 }] }),
+    face(62.2, 69.3, { punch: [{ t: 65.14 - 62.2, s: 1.06 }] }),
     { kind: '2d', t0: 69.3, t1: 84.2, in: WC, draw: listCard({ title: 'HOW TO SEE IT IN THE DATA', y: .2, gap: 210, items: [
       { t: 69.9 - 69.3, text: 'WHERE IS JOBLESSNESS RISING?', px: 50 },
       { t: 75.74 - 69.3, text: 'WHICH AGES GET HIRED', px: 58 },
@@ -30,10 +30,10 @@ export default async () => ({
       { t: 82.94 - 69.3, text: 'AI-EXPOSED JOBS', px: 62 }] }) },
     { kind: '2d', t0: 84.2, t1: 90.8333, in: WC, draw: listCard({ title: 'BARELY AFFECTED (SO FAR)', y: .2, gap: 220, items: [
       { t: 86.08 - 84.2, text: 'BLUE-COLLAR JOBS', px: 64 }, { t: 88.84 - 84.2, text: 'NURSING', px: 66 }] }) },
-    face(90.8333, 108.9, { in: W, punch: [{ t: 94.08 - 90.8333, s: 1.1 }, { t: 96.24 - 90.8333, s: 1.08 }, { t: 100.2 - 90.8333, s: 1.08 }, { t: 105.66 - 90.8333, s: 1.08 }] }),
+    face(90.8333, 108.9, { in: W, punch: [{ t: 94.08 - 90.8333, s: 1.07 }, { t: 96.24 - 90.8333, s: 1.06 }, { t: 100.2 - 90.8333, s: 1.06 }, { t: 105.66 - 90.8333, s: 1.06 }] }),
     { kind: '2d', t0: 108.9, t1: 116.0, in: WC, draw: wordCard({ title: 'UNEMPLOYED YOUNG PEOPLE ARE', word: 'POISONOUS', at: 111.74 - 108.9 - .2, px: 170,
       sub: 'to social and cultural health', subAt: 113.14 - 108.9 }) },
-    face(116.0, 129.4, { in: W, punch: [{ t: 119.18 - 116.0, s: 1.08 }, { t: 126.0 - 116.0, s: 1.08 }, { t: 128.0 - 116.0, s: 1.1 }] }),
+    face(116.0, 129.4, { in: W, punch: [{ t: 119.18 - 116.0, s: 1.06 }, { t: 126.0 - 116.0, s: 1.06 }, { t: 128.0 - 116.0, s: 1.07 }] }),
     { kind: '2d', t0: 129.4, t1: 139.333, in: WC, draw: listCard({ title: "WHY IT CAN'T LAST", y: .2, gap: 220, check: false, items: [
       { t: .3, text: 'YOUTH JOBLESSNESS UP', px: 60 },
       { t: 132.48 - 129.4, text: 'WEALTH TO A SMALL FEW', px: 58, sub: 'it is skyrocketing' },
