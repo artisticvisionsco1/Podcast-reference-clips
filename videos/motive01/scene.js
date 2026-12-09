@@ -28,13 +28,13 @@ export default async () => ({
       { t: 79.76 - 71.2, text: 'A COMMS TEAM SELLS IT', px: 56, sub: 'to make it palatable to the public' }] }) },
     face(84.4, 94.2, { in: W, punch: [{ t: 87.18 - 84.4, s: 1.08 }, { t: 93.22 - 84.4, s: 1.1 }] }),
     { kind: '2d', t0: 94.2, t1: 112.6, in: WC, draw: listCard({ title: 'LAW FIRMS ARE ALREADY ADJUSTING', y: .2, gap: 210, items: [
-      { t: 99.7 - 94.2, text: 'SMALLER JUNIOR HIRING CLASSES', px: 50 },
+      { t: 97.6 - 94.2, text: 'SMALLER JUNIOR HIRING CLASSES', px: 50 },
       { t: 103.48 - 94.2, text: 'AI DRAFTS PLEADINGS', px: 58 },
       { t: 107.22 - 94.2, text: 'AND SUMMARY JUDGMENTS', px: 58 },
       { t: 109.7 - 94.2, text: 'FEWER JUNIORS FIX THE MISTAKES', px: 48 }] }) },
     face(112.6, 130.4, { in: W, punch: [{ t: 118.56 - 112.6, s: 1.08 }, { t: 121.6 - 112.6, s: 1.1 }, { t: 128.5 - 112.6, s: 1.08 }] }),
     { kind: '2d', t0: 130.4, t1: 141.5, in: WC, draw: wordCard({ title: 'THE FAMOUS COMEBACK', word: 'ATMs', at: 132.3 - 130.4 - .2, px: 180,
-      sub: "didn't kill bank teller jobs", subAt: 133.3 - 130.4, pill: 'TAKEAWAY: LEARN THE TOOL, DON\'T BET ON LUCK', pillAt: 136.92 - 130.4 }) },
+      sub: "didn't kill bank teller jobs", subAt: 133.3 - 130.4, pill: 'TAKEAWAY: LEARN THE AI TOOLS NOW', pillAt: 136.92 - 130.4 }) },
   ],
   lockups: [
     L(0, 3.9, 'can I say something', 's', .54, 'really cynical?', 'bo', 1.02),
