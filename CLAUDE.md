@@ -26,10 +26,24 @@ This account is **completely separate** from the other two channels:
 - **No background music** (owner, 2026-12-07): the audio is voice + soft whooshes/impacts only. `engine/tools/audio.py` adds no music unless a music file is passed as its 2nd arg.
 
 ## Quality + captions rules (owner, 2026-12-09: TikTok flagged low quality; captions were missing words)
-- **Word-by-word captions on every clip**: `captions: true` in scene.js (engine/web/captions.js, from words.json). Old keyword lockups are not drawn when captions are on; their hl/bo/sc/b words become caption keywords.
+- **Every word gets a caption** (2026-12-10: now in the lockup style, `captions: 'lockup'`, see v2 rules; `captions: true` = old uppercase style, not used) (engine/web/captions.js, from words.json). Old keyword lockups are not drawn when captions are on; their hl/bo/sc/b words become caption keywords.
 - Quality: `grain: 0`, `punchToggle: true` (punches go in/out, never compound), face zoom 1.0→1.05, punches ≤1.07. Encode is 2-pass HEVC (engine/tools/encode.sh), ~94 MB.
 - The biggest quality factor is the source: ask the owner for the highest-quality download (4K, or 1080p with a high bitrate). podcast03–05 were 1080p at only ~1 Mbps.
 - Prep: SR only on face-shot ranges (`--sr-ranges`).
+
+## v2 rules (owner, 2026-12-10: hooks, caption style, motion, grade, sfx)
+- **Hook**: the first 3-5 s must stop the scroll: a controversial line or a question from the clip (cold open), plus a BIG
+  two-line text hook (`hookOverlay(lines, t1, {key, pill})` in cards2d.js) that shrinks into the top pill.
+- **Captions**: keep the ORIGINAL lockup style (small white lead words + one big orange/bold/highlight-box/brush word),
+  but every spoken word: `captions: 'lockup'` (captions.js `buildLockups`). Do not use the uppercase word-by-word style.
+- **Motion, never a still frame**: `handheld: 1` (face float), `autoPunch: true` (zoom step on emphasis words, >=1.6 s apart),
+  `cardFx: 2` (card push + sway + light beam; list rows float, rail draws, newest row glows; big words breathe).
+- Burned-in DOAC boxes/b-roll: cover with cards, or `framed: {crop, y}` on a face shot (top of the frame in a rounded card).
+- **Grade**: `grade4` in prep (richer contrast, teal-slate shadows, golden highlights, natural warm skin, soft bloom).
+- **SFX**: fewer but clean; placed where needed (hook hit, big numbers, list rows `es_tick_glass`, caption emphasis
+  every >=2.6 s). Checked with earshot (`/root/earshot-venv`, measure only: its listening model can't be installed here).
+  `pop_light` is noisy (-29 dBFS floor), v2 uses `pop_hard` / earshot-made `es_*` sounds in assets/sfx (git-ignored; remake: `earshot make "tick/glass" -o x.wav`, ffmpeg to `assets/sfx/es_tick_glass.mp3`; same for keyboard/mechanical, boom/heavy, whoosh/low, whoosh/soft).
+- Word timings for a clip: `engine/tools/clipwords.py sources/<podcast>.asr.json videos/<v>`.
 
 ## Layout
 - `research/`: reference account studies and transcripts.

@@ -7,7 +7,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { drawLockup } from '/web/lockup.js';
-import { buildChunks, keywordSet, drawCaptions } from '/web/captions.js';
+import { buildChunks, keywordSet, drawCaptions, buildLockups } from '/web/captions.js';
 
 export const W = 1080, H = 1920, FPS = 30;
 export const C = { bg0: '#0b0703', bg1: '#2e1c07', amber: '#ff9a1f', glow: '#ff6a00', white: '#fff6ea' };
@@ -91,7 +91,26 @@ async function renderFace(V, shot, lt, ctx) {
       const prevS = ps.length > 1 ? (inn ? 1 : ps[ps.length - 2].s) : 1; s *= lerp(prevS, inn ? p.s : 1, pk); }
   } else for (const p of shot.punch || []) if (lt >= p.t) { const pk = ease.out(clamp((lt - p.t) / .12)); s *= lerp(1, p.s, pk); }
   const fx = shot.focus?.x ?? .5, fy = shot.focus?.y ?? .4;
-  ctx.save(); ctx.translate(W * fx, H * fy); ctx.scale(s, s); ctx.translate(-W * fx, -H * fy);
+  ctx.save();
+  if (SC.handheld) {  // slow organic camera float so a face shot is never a frozen frame (owner 2026-12-10)
+    const hh = SC.handheld, T = srcT + shot.t0 * .37;
+    const dx = (Math.sin(T * .53) * .6 + Math.sin(T * 1.31 + 1.7) * .4) * 9 * hh, dy = (Math.sin(T * .41 + .6) * .6 + Math.sin(T * 1.13 + 2.9) * .4) * 7 * hh;
+    const rot = (Math.sin(T * .37 + 2.1) * .7 + Math.sin(T * .9) * .3) * .0035 * hh;
+    s *= 1 + .012 * hh; ctx.translate(W / 2 + dx, H / 2 + dy); ctx.rotate(rot); ctx.translate(-W / 2, -H / 2);
+  }
+  ctx.translate(W * fx, H * fy); ctx.scale(s, s); ctx.translate(-W * fx, -H * fy);
+  if (shot.framed) {  // framed layout: only the top part of the source (hides burned-in boxes below), as a rounded card
+    ctx.restore(); ctx.save(); warmBg(ctx, .5, .4, 1.1); ambient(ctx, lt, shot.t0);
+    const fr = shot.framed, crop = fr.crop ?? .66, fw = W * (fr.w ?? .92), fh = fw * (H * crop) / W, fxp = (W - fw) / 2, fyp = H * (fr.y ?? .07);
+    const ki = ease.out(clamp(lt / .5)), fl = 1 + .006 * Math.sin(srcT * .8);
+    ctx.translate(W / 2, fyp + fh / 2 + (1 - ki) * 40); ctx.scale(fl, fl); ctx.translate(-W / 2, -(fyp + fh / 2));
+    ctx.shadowColor = 'rgba(255,106,0,.45)'; ctx.shadowBlur = 70; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.roundRect(fxp, fyp, fw, fh, 46); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.save(); ctx.beginPath(); ctx.roundRect(fxp, fyp, fw, fh, 46); ctx.clip();
+    const sc = s * (fr.zoom ?? 1), cw = W / sc, ch = H * crop / sc, sx = (W - cw) * (fr.fx ?? .5), sy = (H * crop - ch) * (fr.fy ?? .3);
+    ctx.drawImage(img, sx, sy, cw, ch, fxp, fyp, fw, fh); ctx.restore();
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,200,140,.55)'; ctx.beginPath(); ctx.roundRect(fxp, fyp, fw, fh, 46); ctx.stroke();
+    ctx.restore(); lightLeak(ctx, srcT, shot.leak ?? -1); return;
+  }
   ctx.drawImage(img, 0, 0, W, H); ctx.restore();
   lightLeak(ctx, srcT, shot.leak ?? -1);
 }
@@ -153,7 +172,19 @@ function frames2d(ctx, lt, f) {
 }
 
 // ---------- 2D backgrounds ----------
-const pushIn = (c, lt) => { const s = 1 + Math.min(.05, lt * .006); c.translate(W / 2, H * .36); c.scale(s, s); c.translate(-W / 2, -H * .36); };
+const pushIn = (c, lt) => {
+  if (SC?.cardFx === 2) {  // v2: continuous push + slow sway, card is never a still frame (owner 2026-12-10)
+    const s = 1 + .07 * (1 - Math.exp(-lt / 6)) + .012 * Math.sin(lt * .7), r = .006 * Math.sin(lt * .45), dx = 10 * Math.sin(lt * .33), dy = 8 * Math.sin(lt * .51 + 1);
+    c.translate(W / 2 + dx, H * .36 + dy); c.rotate(r); c.scale(s, s); c.translate(-W / 2, -H * .36); return;
+  }
+  const s = 1 + Math.min(.05, lt * .006); c.translate(W / 2, H * .36); c.scale(s, s); c.translate(-W / 2, -H * .36); };
+// v2 card light: a soft warm beam sweeps across every ~3.2 s + a glint line (screen blend)
+function beam(c, lt, seed) {
+  const P = 3.2, k = ((lt + seed * .7) % P) / P, x = lerp(-.4, 1.4, ease.inOut(k)) * W;
+  c.save(); c.globalCompositeOperation = 'screen'; c.translate(x, H * .4); c.rotate(-.35);
+  const g = c.createLinearGradient(-260, 0, 260, 0); g.addColorStop(0, 'rgba(255,150,60,0)'); g.addColorStop(.5, `rgba(255,170,90,${.10 * Math.sin(Math.PI * k)})`); g.addColorStop(1, 'rgba(255,150,60,0)');
+  c.fillStyle = g; c.fillRect(-260, -H, 520, H * 2); c.restore();
+}
 // slow warm dust + two thin rotating outline squares (from the reference's card backgrounds)
 function ambient(c, lt, seed) {
   let sd = 7 + Math.floor(seed * 13) % 97; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
@@ -198,7 +229,7 @@ async function drawShot(ctx, shot, t) {
   else if (shot.kind === '2d') {
     // cardFx (opt-in per scene): ambient motion behind the card + a slow push-in, so a card never sits still
     if (SC.cardFx) {
-      const bg = (c, ...a) => { warmBg(c, ...a); c.restore(); ambient(c, lt, shot.t0); c.save(); pushIn(c, lt); };
+      const bg = (c, ...a) => { warmBg(c, ...a); c.restore(); ambient(c, lt, shot.t0); if (SC.cardFx === 2) beam(c, lt, shot.t0); c.save(); pushIn(c, lt); };
       ctx.save(); pushIn(ctx, lt);
       shot.draw(ctx, lt, { W, H, C, ease, prog, clamp, lerp, warmBg: bg });
       ctx.restore();
@@ -245,7 +276,8 @@ async function compose(c, t) {
       const e = ease.inOut(k); c.drawImage(bufB, -W * e, 0); c.drawImage(bufA, W * (1 - e), 0);
     } else await drawShot(c, cur, t);
   }
-  for (const L of SC.lockups || []) if (!SC._chunks || L.keep) drawLockup(c, L, t, W, H);
+  for (const L of SC.lockups || []) if (!(SC._chunks || SC._auto) || L.keep) drawLockup(c, L, t, W, H);
+  for (const L of SC._auto || []) if (t >= L.t0 - .1 && t <= L.t1 + .3) drawLockup(c, L, t, W, H);
   vignette(c, SC.vignette ?? .4);
   if (SC._chunks) drawCaptions(c, t, SC._chunks, SC._kw, { W, H, y: H * (cur.kind === 'face' ? (SC.capY ?? .66) : (SC.capYCard ?? .79)) });
 }
@@ -253,7 +285,7 @@ async function compose(c, t) {
 const subBuf = mk();
 function needsBlur(t) {
   for (const s of SC.shots) { if (s.in && t >= s.t0 - .02 && t < s.t0 + (s.in.dur ?? .3) + .03) return 8; if (t >= s.t0 && t < s.t0 + .55 && (s.kind === '3d' || s.kind === 'stack')) return 4; if (s.kind === 'stack' && s.cards?.some(cd => t >= s.t0 + cd.at && t < s.t0 + cd.at + .45)) return 5; }
-  if (!SC._chunks) for (const L of SC.lockups || []) for (const r of L.lines.flat()) if ((r.k === 'b' || r.k === 'bo') && t >= r.at && t < r.at + .2) return 3;
+  if (!SC._chunks && !SC._auto) for (const L of SC.lockups || []) for (const r of L.lines.flat()) if ((r.k === 'b' || r.k === 'bo') && t >= r.at && t < r.at + .2) return 3;
   return 1;
 }
 export async function frame(t) {
@@ -268,6 +300,8 @@ export async function frame(t) {
   octx.globalAlpha = 1; grain(octx, t);
 }
 
+// sfx for auto lockups: a soft pop/type only on some emphasis words (>= 2.4 s apart), not on every phrase
+function autoRuns(A) { const r = []; let last = -9; for (const L of A) { const e = L.lines.flat().find(x => x.k !== 's'); if (e && e.at - last >= 2.6 && e.k !== 'b') { r.push({ t: e.at, k: e.k, w: e.w }); last = e.at; } } return r; }
 export async function boot(name) {
   V = name;
   await Promise.all(['400 60px Script','400 60px Brush','400 60px Brush2','400 60px Fancy','500 60px Pop','600 60px Pop','700 60px Pop','800 60px Pop'].map(f => document.fonts.load(f))); await document.fonts.load('800 60px Sans'); await document.fonts.load('400 40px Sans'); await document.fonts.load('600 40px Sans');
@@ -278,13 +312,20 @@ export async function boot(name) {
   for (const L of SC.lockups || []) { if (L.keep) continue; const sh = SC.shots.find(x => L.t0 >= x.t0 - .05 && L.t0 < x.t1); if (sh && sh !== SC.shots[SC.shots.length - 1]) L.t1 = Math.min(L.t1, sh.t1 - .2); }
   if (SC.captions) {  // word-by-word captions from words.json
     const words = await (await fetch(`/videos/${name}/words.json`)).json();
-    SC._chunks = buildChunks(words, SC.captions === true ? {} : SC.captions); SC._kw = keywordSet(SC);
+    if (SC.captions === 'lockup') {  // v2: original lockup style, every word (owner 2026-12-10)
+      SC._auto = buildLockups(words, SC);
+      if (SC.autoPunch) for (const sh of SC.shots) if (sh.kind === 'face') {  // a zoom step on emphasis words, never closer than 1.6 s
+        const ps = (sh.punch || []).map(p => p.t);
+        for (const L of SC._auto) { const lt = L.emph - sh.t0; if (lt > .5 && lt < sh.t1 - sh.t0 - .6 && ps.every(x => Math.abs(x - lt) > 1.6)) ps.push(lt); }
+        ps.sort((a, b) => a - b); sh.punch = ps.map((t, i) => ({ t, s: i % 4 === 2 ? 1.07 : 1.055 }));
+      }
+    } else { SC._chunks = buildChunks(words, SC.captions === true ? {} : SC.captions); SC._kw = keywordSet(SC); }
   }
   window.SCENE_INFO = { duration: SC.duration };
   window.SCENE_EVENTS = { duration: SC.duration,
     transitions: SC.shots.filter(x => x.in).map(x => ({ t: x.t0, type: x.in.type })),
     shots: SC.shots.map(x => ({ t: x.t0, kind: x.kind, cards: (x.cards || []).map(c => x.t0 + c.at) })),
-    sfxGain: SC.sfxGain ?? 1, joins: SC.joins || [], runs: (SC.lockups || []).flatMap(L => L.lines.flat().map(r => ({ t: r.at, k: r.k, w: r.w }))), sfx: SC.sfx || [] };
+    sfxGain: SC.sfxGain ?? 1, sfxV2: !!SC._auto, joins: SC.joins || [], runs: SC._auto ? autoRuns(SC._auto) : (SC.lockups || []).flatMap(L => L.lines.flat().map(r => ({ t: r.at, k: r.k, w: r.w }))), sfx: SC.sfx || [] };
   window.renderFrame = async t => { await frame(t); };
   window.grab = () => out.toDataURL('image/jpeg', 0.96);
 }

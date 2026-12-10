@@ -3,7 +3,7 @@ at native source pixels (no pre-downscale), feather-blended over a Lanczos base;
 Usage: prep3.py <src.mp4> <out_dir> [--sr-ranges "a-b,..."]   (whole file; times in src seconds)
 Writes <out_dir>/frames/00001.jpg..., audio.wav (frame-exact), shots.json."""
 import sys, os, json, subprocess, numpy as np, cv2
-sys.path.insert(0, os.path.dirname(__file__)); from grade import grade3, sharpen
+sys.path.insert(0, os.path.dirname(__file__)); from grade import grade3, grade4, sharpen
 src, out = sys.argv[1], sys.argv[2]
 FPS = int(sys.argv[sys.argv.index('--fps') + 1]) if '--fps' in sys.argv else 24; SW, SH = 1920, 1080; CW = int(SH * 9 / 16)  # 24 fps = source rate: no duplicate SR frames
 os.makedirs(f"{out}/frames", exist_ok=True)
@@ -72,7 +72,7 @@ for i, f in enumerate(frames("null", SW, SH)):
             mk = np.zeros((Y1 - Y0, X1 - X0), np.float32); fe = int(min(X1 - X0, Y1 - Y0) * .16)
             mk[fe:-fe, fe:-fe] = 1; mk = cv2.GaussianBlur(mk, (0, 0), fe * .6 + 1)[..., None] * .68
             up[Y0:Y1, X0:X1] = np.clip(base * (1 - mk) + o.astype(np.float32) * mk, 0, 255).astype(np.uint8)
-    up = sharpen(grade3(up), .55, 1.0)
+    up = sharpen(grade4(up), .55, 1.0)
     cv2.imwrite(f"{out}/frames/{i + 1:05d}.jpg", up, [cv2.IMWRITE_JPEG_QUALITY, 95])
     if i % 60 == 0: print("frame", i, "/", N, flush=True)
 subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", src, "-vn", "-ac", "2", "-ar", "48000", f"{out}/audio.wav"], check=True)

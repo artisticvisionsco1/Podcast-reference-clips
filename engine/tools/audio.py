@@ -46,8 +46,13 @@ for tr in ev["transitions"]:
     elif ty == "slide": place("sweep_small", t + .1, .26 * G)
 for sh in ev["shots"]:
     for ct in sh["cards"]: place("sweep_small", ct + .18, .24 * G)
+V2 = ev.get("sfxV2", False)  # owner 2026-12-10: fewer, cleaner sfx (earshot-checked: pop_light has a -29 dBFS noise floor)
 for r in ev["runs"]:
-    if r["k"] in ("b", "bo"): place("pop_light", r["t"] + .03, .22 * G)
+    if V2:
+        if r["k"] in ("b", "bo"): place("pop_hard", r["t"] + .03, .13 * G, align="start", maxlen=.25)
+        elif r["k"] == "hl": place("es_keyboard_mechanical", r["t"] + .02, .16 * G, align="start", maxlen=.3)
+        elif r["k"] == "sc": place("es_whoosh_soft", r["t"] + .1, .18 * G)
+    elif r["k"] in ("b", "bo"): place("pop_light", r["t"] + .03, .22 * G)
     elif r["k"] == "hl": place("typing_soft", r["t"], .4 * G, align="start", maxlen=.55)
 for e in ev.get("sfx", []): place(e["n"], e["t"], e.get("g", .4), e.get("align", "peak"), e.get("max"))
 

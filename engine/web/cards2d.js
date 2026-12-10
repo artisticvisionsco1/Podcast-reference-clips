@@ -227,10 +227,14 @@ export function listCard(o) {
     if (o.title) label(ctx, o.title, W / 2, y0 - 40, 50, a, 'center', 800);
     o.items.forEach((it, i) => {
       const k = (lt - it.t) / .35; if (k <= 0) { if (o.ghost) { ctx.save(); ctx.globalAlpha = .18 * a; ctx.font = '800 54px "Inter Display"'; ctx.fillStyle = '#f6e6d2'; ctx.fillText(it.text, x0 + 90, y0 + 60 + i * gap); ctx.restore(); } return; }
-      const y = y0 + 60 + i * gap, ke = eOut(k);
+      const y = y0 + 60 + i * gap + (o.float === false ? 0 : Math.sin(lt * 1.1 + i * 1.3) * 5 * clamp(k - 1)), ke = eOut(k);
+      // a thin glowing rail draws from the previous check to this one
+      if (i > 0 && o.check !== false && o.rail !== false) { const rk = eOut(k / 1.2); ctx.save(); ctx.globalAlpha = .55 * rk; ctx.strokeStyle = '#ffb347'; ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 14; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(x0 + 30, y - gap + 20); ctx.lineTo(x0 + 30, y - gap + 20 + (gap - 76) * rk); ctx.stroke(); ctx.restore(); }
       ctx.save(); ctx.globalAlpha = ke; ctx.translate((1 - ke) * 60, 0);
       if (o.check !== false) { ctx.save(); ctx.translate(x0 + 30, y - 18); ctx.scale(eBk(k), eBk(k)); ctx.beginPath(); ctx.arc(0, 0, 30, 0, 7); ctx.fillStyle = orangeGrad(ctx, -30, 30); ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 30; ctx.fill();
         ctx.shadowBlur = 0; ctx.strokeStyle = '#2a1204'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-13, 0); ctx.lineTo(-3, 10); ctx.lineTo(14, -10); ctx.stroke(); ctx.restore(); }
+      const newest = !o.items[i + 1] || lt < o.items[i + 1].t; if (newest) { const pu = .5 + .5 * Math.sin(lt * 3); ctx.save(); ctx.globalCompositeOperation = 'screen'; const gg = ctx.createRadialGradient(x0 + 300, y - 20, 0, x0 + 300, y - 20, 420); gg.addColorStop(0, `rgba(255,140,40,${.10 + .06 * pu})`); gg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gg; ctx.fillRect(0, y - 200, W, 360); ctx.restore(); }
       ctx.font = `800 ${it.px ?? 64}px "Inter Display"`; { const mw = W - x0 - 140, tw = ctx.measureText(it.text).width; if (tw > mw) ctx.font = `800 ${Math.floor((it.px ?? 64) * mw / tw)}px "Inter Display"`; } ctx.fillStyle = '#fffaf2'; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 16; ctx.fillText(it.text, x0 + 90, y);
       if (it.sub) { ctx.font = `600 ${Math.max(34, Math.round((it.px ?? 64) * .5))}px Inter`; ctx.fillStyle = 'rgba(255,220,180,.8)'; ctx.fillText(it.sub, x0 + 90, y + (it.px ?? 64) * .72); }
       ctx.restore();
@@ -393,7 +397,7 @@ export function wordCard(o) {
     const a = eOut(lt / .3), cy = H * (o.y ?? .3);
     if (o.title) label(ctx, o.title, W / 2, cy - 170, 48, a, 'center', 800);
     const k = (lt - (o.at ?? .1)) / .3;
-    if (k > 0) { ctx.save(); ctx.translate(W / 2, cy); const s = .7 + .3 * eBk(clamp(k)); ctx.scale(s, s); ctx.font = `800 ${o.px ?? 150}px "Inter Display"`;
+    if (k > 0) { ctx.save(); ctx.translate(W / 2, cy); const s = (.7 + .3 * eBk(clamp(k))) * (1 + .025 * Math.sin(Math.max(0, lt - (o.at ?? .1) - .3) * 1.6)); ctx.scale(s, s); ctx.font = `800 ${o.px ?? 150}px "Inter Display"`;
       const fz = Math.min(o.px ?? 150, (o.px ?? 150) * (W - 140) / ctx.measureText(o.word).width); bigNum(ctx, o.word, 0, 0, fz, clamp(k * 2)); ctx.restore(); }
     if (o.sub) label(ctx, o.sub, W / 2, cy + 150, 50, clamp((lt - (o.subAt ?? 1)) / .3), 'center', 700);
     if (o.pill) { const k2 = (lt - o.pillAt) / .3; if (k2 > 0) pill(ctx, o.pill, W / 2, cy + 270, k2 * 1.3, true); }
@@ -724,5 +728,44 @@ export function orbitCard(o) {
         ctx.save(); ctx.globalAlpha = .9; ctx.fillStyle = j % 5 ? '#ffb347' : '#fff1d0'; ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 14; ctx.fillRect(x - 5, y - 5, 10, 10); ctx.restore(); } }
     (o.rows ?? []).forEach((r, i) => label(ctx, r.text, W / 2, cy + 600 + i * 80, i ? 44 : 52, clamp((lt - r.t) / .3), 'center', 800));
     if (o.stamp && lt > o.stampAt) { const kk = clamp((lt - o.stampAt) / .3); ctx.save(); ctx.translate(W / 2, cy + 470 - 30); ctx.rotate(-.04); pill(ctx, o.stamp, 0, 0, kk * 1.3, true); ctx.restore(); }
+  };
+}
+
+// v2 text hook (owner 2026-12-10): the first seconds carry a BIG two-line hook (question / controversial claim) over the
+// face, white with one orange key phrase, then it shrinks into the top pill and stays until t1.
+// lines: ['line one', 'LINE TWO'] ; key: index of the orange line
+export function hookOverlay(lines, t1, o = {}) {
+  const big = o.big ?? 3.2;
+  return (ctx, lt, { W, H }) => {
+    const k = lt / .45, out = clamp((lt - t1 + .3) / .3); if (k <= 0 || out >= 1) return;
+    const m = eIO(clamp((lt - big) / .5));              // 0 = big hook, 1 = small pill
+    ctx.save(); ctx.globalAlpha = 1 - out;
+    const g = ctx.createLinearGradient(0, 0, 0, H * (.36 - .14 * m)); g.addColorStop(0, `rgba(0,0,0,${.7 - .1 * m})`); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * .4);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (m < 1) {
+      ctx.save(); ctx.globalAlpha *= 1 - m; const cy = H * (.15 - .05 * m);
+      lines.forEach((ln, i) => {
+        const ki = clamp((lt - i * .22) / .4); if (ki <= 0) return;
+        const isKey = i === (o.key ?? lines.length - 1); let px = isKey ? 96 : 70;
+        ctx.font = `800 ${px}px "Inter Display"`; const tw = ctx.measureText(ln).width; if (tw > W * .88) { px = Math.floor(px * W * .88 / tw); ctx.font = `800 ${px}px "Inter Display"`; }
+        const y = cy + (i - (lines.length - 1) / 2) * 112 + (1 - eOut(ki)) * 40, sc = .8 + .2 * eBk(ki) + .015 * Math.sin(lt * 4);
+        ctx.save(); ctx.translate(W / 2, y); ctx.scale(sc, sc); ctx.globalAlpha *= clamp(ki * 2);
+        ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 8; ctx.lineJoin = 'round'; ctx.lineWidth = 12; ctx.strokeStyle = 'rgba(20,8,2,.85)'; ctx.strokeText(ln, 0, 0);
+        ctx.shadowOffsetY = 0;
+        if (isKey) { ctx.shadowColor = 'rgba(255,106,0,.9)'; ctx.shadowBlur = 44; ctx.fillStyle = orangeGrad(ctx, -px * .5, px * .5); }
+        else { ctx.shadowColor = 'rgba(255,190,120,.35)'; ctx.shadowBlur = 18; ctx.fillStyle = '#fffaf2'; }
+        ctx.fillText(ln, 0, 0); ctx.restore();
+      });
+      ctx.restore();
+    }
+    if (m > 0) {
+      const text = o.pill ?? lines.join(' ').toUpperCase();
+      ctx.font = '800 58px "Inter Display"'; const w = Math.min(W - 80, ctx.measureText(text).width + 80);
+      ctx.translate(W / 2, H * .1); const s = .7 + .3 * eBk(m); ctx.scale(s, s); ctx.globalAlpha *= m;
+      ctx.shadowColor = 'rgba(255,106,0,.85)'; ctx.shadowBlur = 50; ctx.fillStyle = orangeGrad(ctx, -50, 50); ctx.beginPath(); ctx.roundRect(-w / 2, -52, w, 104, 22); ctx.fill();
+      ctx.shadowBlur = 0; ctx.fillStyle = '#1e0d03';
+      const fit = Math.min(1, (w - 60) / ctx.measureText(text).width); ctx.font = `800 ${Math.floor(58 * fit)}px "Inter Display"`; ctx.fillText(text, 0, 3);
+    }
+    ctx.restore();
   };
 }

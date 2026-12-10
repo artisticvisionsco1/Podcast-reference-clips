@@ -73,3 +73,36 @@ def sharpen(img, amt=.7, sigma=.9):
     f = img.astype(np.float32); b = cv2.GaussianBlur(f, (0, 0), sigma)
     d = f - b; d = np.clip(d, -18, 18)                         # clamp halos
     return np.clip(f + d * amt, 0, 255).astype(np.uint8)
+
+
+# ---------- v4 (owner 2026-12-10: focus on colour grading) ----------
+# warm cinematic look: richer filmic contrast, cool teal-slate shadows/background so warm skin separates,
+# golden highlights, soft highlight bloom, skin kept natural (no red push), clean deep blacks.
+LUT4 = None
+def grade4(img, exposure=1.07, sat=1.1):
+    global LUT4
+    if LUT4 is None: LUT4 = (_curve(np.arange(256) / 255., pivot=.40, k=1.34, black=.018, shoulder=.88) * 255).astype(np.float32)
+    sk = skin_mask(img)
+    x = img.astype(np.float32) / 255.
+    x *= np.array([.98, 1.0, 1.02], np.float32)
+    x = np.clip(x * exposure, 0, 1)
+    Y = (.114 * x[..., 0] + .587 * x[..., 1] + .299 * x[..., 2])
+    Yc = (cv2.LUT(np.clip(Y * 255, 0, 255).astype(np.uint8), LUT4) / 255.).astype(np.float32)
+    x = np.clip(x * ((Yc + 1e-4) / (Y + 1e-4))[..., None], 0, 1)
+    nsk = (1 - sk)
+    ws = np.clip(1 - Yc / .42, 0, 1)[..., None] * nsk; wm = np.clip(1 - abs(Yc - .45) / .25, 0, 1)[..., None] * nsk
+    wh = np.clip((Yc - .55) / .45, 0, 1)[..., None]
+    x += ws * np.array([.026, .010, -.014], np.float32)     # teal-slate shadows (B,G,R)
+    x += wm * np.array([.010, .004, -.006], np.float32)     # cool midtones off-skin
+    x += wh * np.array([-.022, .004, .018], np.float32)     # golden highlights
+    Y2 = (.114 * x[..., 0] + .587 * x[..., 1] + .299 * x[..., 2])[..., None]
+    s_eff = sat * nsk + 1.02 * sk
+    x = Y2 + (x - Y2) * s_eff
+    x += sk * np.array([-.004, .008, .010], np.float32)     # skin: warm golden, healthy
+    out = np.clip(x, 0, 1).astype(np.float32)
+    # soft highlight bloom
+    hi = np.clip((out - .7) / .3, 0, 1); bl = cv2.GaussianBlur(hi, (0, 0), 18)
+    out = 1 - (1 - out) * (1 - bl * np.array([.05, .08, .11], np.float32))
+    out = out * 255
+    big = cv2.GaussianBlur(out, (0, 0), 22); out = out + (out - big) * .16
+    return np.clip(out, 0, 255).astype(np.uint8)

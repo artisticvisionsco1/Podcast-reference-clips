@@ -43,7 +43,8 @@ function paint(ctx, r, x, base, s, glowK = 1) {
 }
 
 export function drawLockup(ctx, L, t, W, H) {
-  if (t < L.t0 - .05 || t > L.t1 + .22) return;
+  const EX = L.exit ?? .2;
+  if (t < L.t0 - .05 || t > L.t1 + EX + .02) return;
   canvases(W, H);
   // measure at scale 1, then fit the widest row into maxW
   const m = document.createElement('canvas').getContext('2d');
@@ -56,7 +57,7 @@ export function drawLockup(ctx, L, t, W, H) {
   const wMax = w1 * s;
   const rows = L.lines.map(row => ({ row, h: Math.max(...row.map(r => KIND[r.k].px * KIND[r.k].lh)) * s }));
   const total = rows.reduce((a, r) => a + r.h, 0);
-  const cx = W / 2, cy = H * Math.min(L.y ?? .63, .68);  // TikTok safe zone: keep captions above the bottom UI
+  const cx = W / 2, cy = H * Math.min(L.y ?? .63, L.yMax ?? .68);  // TikTok safe zone: keep captions above the bottom UI
   lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, W, H);
   let y = cy - total / 2;
   for (const { row, h } of rows) {
@@ -72,7 +73,7 @@ export function drawLockup(ctx, L, t, W, H) {
   }
   // whole-lockup drift + exit (blur, fade, push)
   const life = clamp((t - L.t0) / Math.max(.5, L.t1 - L.t0));
-  const ex = clamp((t - L.t1) / .2);
+  const ex = clamp((t - L.t1) / EX);
   const z = 1 + .04 * life + .06 * eOut(ex);
   ctx.save();
   ctx.globalAlpha = 1 - ex; if (ex > 0) ctx.filter = `blur(${ex * 10}px)`;

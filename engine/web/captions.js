@@ -77,3 +77,79 @@ export function drawCaptions(ctx, t, chunks, kw, { W, H, y }) {
   }
   ctx.restore();
 }
+
+// ---------- v2 (owner 2026-12-10): keep the ORIGINAL lockup caption style, but cover every spoken word ----------
+// Each spoken phrase becomes a lockup like the hand-made ones: small white lead words, one big emphasis word/pair
+// (orange bold / white bold / orange highlight box / brush script), small tail words. Small words appear one by one
+// exactly when spoken. Phrases never cross a shot cut.
+const LEAD = new Set(['the', 'so', 'and', 'but', 'why', 'what', 'when', 'well', 'now', 'that', 'this', 'there', 'it', "it's", 'a', 'in',
+  'of', 'to', 'you', 'we', 'they', 'he', 'she', 'if', 'or', 'how', 'yeah', 'yes', 'right', 'okay', 'because', 'let', "let's", 'is', 'are']);
+const WEAK = new Set([...STOP, ...LEAD, 'i', "i'm", "don't", 'be', 'was', 'an', 'at', 'on', 'for', 'by', 'as', 'do', 'can', 'not', 'no', 'all',
+  'just', 'very', 'really', 'going', 'gonna', 'get', 'got', 'kind', 'sort', 'mean', 'know', 'think', 'say', 'said', 'thing', 'things',
+  'which', 'who', 'its', 'our', 'my', 'me', 'him', 'his', 'her', 'us', 'more', 'much', 'other', 'those', 'these', 'any', 'one', 'out', 'up', 'had', 'has']);
+export function buildLockups(words, SC) {
+  const kw = keywordSet(SC);
+  const ws = [];
+  for (const x of words) {
+    const w = String(x.w).trim(); if (!w) continue;
+    if (ws.length && (/^[-%',]|^\.\d/.test(w) || /^\.?[A-Z]\.$/.test(w) && /^[A-Z]$/.test(ws[ws.length - 1].w)) && x.s - ws[ws.length - 1].e < .5) { const p = ws[ws.length - 1]; p.w += w; p.e = x.e; continue; }
+    ws.push({ w, s: x.s, e: x.e });
+  }
+  const cuts = SC.shots.map(s => s.t0).slice(1);
+  const shotOf = t => SC.shots.find(s => t >= s.t0 - .02 && t < s.t1) || SC.shots[SC.shots.length - 1];
+  const maxW = SC.capWords ?? 6, maxC = SC.capChars ?? 32;
+  const phrases = []; let cur = [];
+  const flush = () => { if (cur.length) phrases.push(cur); cur = []; };
+  for (const x of ws) {
+    const prev = cur[cur.length - 1];
+    const len = cur.reduce((a, y) => a + y.w.length + 1, 0) + x.w.length;
+    const crossesCut = prev && cuts.some(c => prev.s < c - .05 && x.s >= c - .05);
+    if (prev && (cur.length >= maxW || len > maxC || x.s - prev.e > .5 || /[.?!;]$/.test(prev.w) || (/,$/.test(prev.w) && cur.length >= 2) || crossesCut)) flush();
+    cur.push(x);
+  }
+  flush();
+  // merge a lone short word into its neighbour phrase when it is in the same shot and close in time
+  for (let i = phrases.length - 1; i > 0; i--) {
+    const p = phrases[i], q = phrases[i - 1];
+    if (p.length === 1 && q.length < maxW && p[0].s - q[q.length - 1].e < .35 && shotOf(p[0].s) === shotOf(q[0].s) && !/[.?!]$/.test(q[q.length - 1].w)) { q.push(...p); phrases.splice(i, 1); }
+  }
+  const clean = (w, i) => {
+    let t = w.replace(/[,;:]+$/, '').replace(/\.+$/, '').replace(/^["“]|["”]$/g, '');
+    if (i === 0 && /^[A-Z][a-z']+$/.test(t) && LEAD.has(t.toLowerCase())) t = t.toLowerCase();
+    return t;
+  };
+  const isNum = w => /\d/.test(w);
+  const score = w => { const n = norm(w); if (!n || WEAK.has(n)) return isNum(w) ? 6 : 0; return (kw.has(n) ? 4 : 0) + (isNum(w) ? 5 : 0) + Math.min(3, n.length / 3) + (/^[A-Z]/.test(w) ? .5 : 0); };
+  const KINDS = ['bo', 'b', 'bo', 'hl', 'bo', 'sc', 'b', 'bo', 'hl', 'b'];
+  const out = [];
+  phrases.forEach((p, pi) => {
+    const txt = p.map((x, i) => clean(x.w, i));
+    // pick the emphasis span: best single word, extended to a pair when the neighbour is also strong and short
+    let bi = 0, bs = -1; txt.forEach((w, i) => { const s = score(w) + (i === txt.length - 1 ? .6 : 0); if (s > bs) { bs = s; bi = i; } });
+    let a = bi, b = bi;
+    const chars = (i0, i1) => txt.slice(i0, i1 + 1).join(' ').length;
+    if (bs <= 0) { a = b = txt.length - 1; }
+    if (b + 1 < txt.length && score(txt[b + 1]) > 1.5 && chars(a, b + 1) <= 15) b++;
+    else if (a > 0 && score(txt[a - 1]) > 1.5 && chars(a - 1, b) <= 15) a--;
+    if (txt.length <= 2 && chars(0, txt.length - 1) <= 14) { a = 0; b = txt.length - 1; }
+    const em = txt.slice(a, b + 1).join(' ');
+    let k = KINDS[pi % KINDS.length];
+    if (isNum(em)) k = em.length <= 12 ? 'hl' : 'bo';
+    if (k === 'sc' && (em.length > 12 || /[\d$%?]/.test(em))) k = 'bo';
+    if (k === 'hl' && em.length > 14) k = 'bo';
+    const sh = shotOf(p[0].s), face = sh.kind === 'face' && !sh.framed, fr = !!sh.framed;
+    const small = (i0, i1) => p.slice(i0, i1).map((x, j) => ({ w: txt[i0 + j], k: 's', at: x.s - .03 }));
+    const big = (k === 'hl' || k === 'sc') ? [{ w: em, k, at: p[a].s - .05 }] : p.slice(a, b + 1).map((x, j) => ({ w: txt[a + j], k, at: x.s - .05 }));
+    const lines = [small(0, a), big, small(b + 1, p.length)].filter(r => r.length);
+    const nx = phrases[pi + 1];
+    const lastE = p[p.length - 1].e;
+    const nextT0 = nx ? nx[0].s - .08 : 1e9;
+    let t1 = Math.min(lastE + .9, nextT0 - .14, sh.t1 - .14);
+    t1 = Math.max(t1, Math.min(lastE - .05, nextT0 - .1, sh.t1 - .1));
+    const exit = Math.max(.05, Math.min(.2, nextT0 - t1 - .02, sh.t1 - t1));
+    out.push({ t0: p[0].s - .08, t1, exit, lines, auto: true,
+      y: face ? (SC.capY ?? .64) : fr ? .83 : (SC.capYCard ?? .83), yMax: face ? .68 : .87, maxW: face ? .78 : .82, maxScale: face ? .86 : fr ? .8 : .72,
+      emph: p[a].s });
+  });
+  return out;
+}
