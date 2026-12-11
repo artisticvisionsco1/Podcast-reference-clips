@@ -18,12 +18,12 @@ export default async () => ({
       { t: 14.3 - 9.8, text: 'ONE CRASH IN A TESLA CAB', px: 58 },
       { t: 18.6 - 9.8, text: '...AND SOMEONE DIES', px: 64 },
       { t: 19.5 - 9.8, text: 'ONE CRASH, ANYWHERE', px: 64 }] }) },
-    face(22.4, 26.0, { in: W }),
-    { kind: '2d', t0: 26.0, t1: 38.9, in: WC, draw: listCard({ title: 'WHAT HAPPENED TO GM & WAYMO', y: .25, gap: 235, items: [
-      { t: 26.8 - 26.0, text: 'ONE FATAL ACCIDENT', px: 64 },
-      { t: 28.7 - 26.0, text: 'PROJECT DERAILED FOR YEARS', px: 56 },
-      { t: 31.2 - 26.0, text: 'WE FORGIVE MACHINES LESS', px: 56, sub: '"a higher human aversion function"' }] }) },
-    face(38.9, 47.0, { in: W }),
+    face(22.4, 25.3, { in: W }),
+    { kind: '2d', t0: 25.3, t1: 39.25, in: WC, draw: listCard({ title: 'WHAT HAPPENED TO GM & WAYMO', y: .25, gap: 235, items: [
+      { t: 26.8 - 25.3, text: 'ONE FATAL ACCIDENT', px: 64 },
+      { t: 28.7 - 25.3, text: 'PROJECT DERAILED FOR YEARS', px: 56 },
+      { t: 31.2 - 25.3, text: 'WE FORGIVE MACHINES LESS', px: 56, sub: '"a higher human aversion function"' }] }) },
+    face(39.25, 47.0, { in: W }),
     { kind: '2d', t0: 47.0, t1: 55.0, in: WC, draw: wordCard({ y: .36, title: 'INSURERS EXPECT PREMIUMS TO', word: 'PLUMMET', at: 49.5 - 47, px: 190,
       sub: 'once robot cars share the road', subAt: 51.6 - 47 }) },
     face(55.0, 60.4, { in: W }),
