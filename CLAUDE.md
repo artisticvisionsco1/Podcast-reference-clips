@@ -44,6 +44,12 @@ This account is **completely separate** from the other two channels:
   every >=2.6 s). Checked with earshot (`/root/earshot-venv`; since 2026-12-12 full install incl. listening models: describe/timeline/critique work; the earshot plugin MCP tools are live; the "CentMind videos" environment setup script installs it in every new session).
   `pop_light` is noisy (-29 dBFS floor), v2 uses `pop_hard` / earshot-made `es_*` sounds in assets/sfx (git-ignored; remake: `earshot make "tick/glass" -o x.wav`, ffmpeg to `assets/sfx/es_tick_glass.mp3`; same for keyboard/mechanical, boom/heavy, whoosh/low, whoosh/soft).
 - Word timings for a clip: `engine/tools/clipwords.py sources/<podcast>.asr.json videos/<v>`.
+- **real-sfx skill + real SFX library** (owner, 2026-12-12): the free clipwing `real-sfx` skill (`~/.claude/skills/real-sfx`,
+  from clipwing.pro/skills/downloads/real-sfx.skill) places REAL recorded sounds on exact frames. Its library is
+  `assets/sfx-library/` (git-ignored): 106 CC0 Freesound sounds via Openverse (whoosh, transition, impact, boom, riser,
+  pop, click, tick, ding, shutter, paper, typing, cash), no music, no speech (checked with earshot rank). The list +
+  credits are committed in `research/sfx-library/credits.csv`; rebuild with
+  `python3 engine/tools/fetch_sfx_library.py --from-credits`. The environment setup script reinstalls both each session.
 
 ## Layout
 - `research/`: reference account studies and transcripts.
