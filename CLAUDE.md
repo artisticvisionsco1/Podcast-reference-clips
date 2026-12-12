@@ -24,6 +24,7 @@ This account is **completely separate** from the other two channels:
 - **Never show women anywhere: not in b-roll, cut-aways, thumbnails or assets** (owner, 2026-11-18). Check every b-roll clip frame-by-frame before using it; skip any shot with a woman in it, even a partial one such as hands.
 - Credit the original podcast in the post caption.
 - **No background music** (owner, 2026-12-07): the audio is voice + soft whooshes/impacts only. `engine/tools/audio.py` adds no music unless a music file is passed as its 2nd arg.
+  - Trial (owner, 2026-12-12): nvidia01, capex02 and change01 get a LOW nasheed bed (`assets/music/nasheed_wonder.m4a`, git-ignored, owner upload) at -28 LUFS via `videos/<v>/music` ("<file> <LUFS>"). The owner decides after watching whether to keep music; until then the default stays no music.
 
 ## Quality + captions rules (owner, 2026-12-09: TikTok flagged low quality; captions were missing words)
 - **Every word gets a caption** (2026-12-10: now in the lockup style, `captions: 'lockup'`, see v2 rules; `captions: true` = old uppercase style, not used) (engine/web/captions.js, from words.json). Old keyword lockups are not drawn when captions are on; their hl/bo/sc/b words become caption keywords.

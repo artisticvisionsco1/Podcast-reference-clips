@@ -72,8 +72,9 @@ voice = ("[1:a]aformat=channel_layouts=mono,highpass=f=75,"
          "equalizer=f=220:t=q:w=1.1:g=-2.5,equalizer=f=3200:t=q:w=1.0:g=2.5,equalizer=f=9000:t=h:w=1:g=1.5,"
          "deesser=i=.3,acompressor=threshold=-21dB:ratio=2.5:attack=8:release=120:makeup=2,"
          "loudnorm=I=-14:TP=-1.5:LRA=7,aformat=channel_layouts=stereo,asplit=3[v][vs][vs2];")
+MUSIC_I = os.environ.get("MUSIC_I", "-24")  # music bed loudness (owner trial 2026-12-12: low, -28)
 mus = (f"[2:a]atrim=0:{dur + .5},aformat=channel_layouts=stereo,highpass=f=90,lowpass=f=9000,"
-       f"loudnorm=I=-24:TP=-6,afade=t=in:d=1.2,afade=t=out:st={max(0, dur - 1.5)}:d=1.5[m0];"
+       f"loudnorm=I={MUSIC_I}:TP=-6,afade=t=in:d=1.2,afade=t=out:st={max(0, dur - 1.5)}:d=1.5[m0];"
        "[m0][vs]sidechaincompress=threshold=0.03:ratio=5:attack=30:release=400[m];")
 fx = "[3:a]aformat=channel_layouts=stereo,highpass=f=60,lowpass=f=7500,volume=1.0[f0];[f0][vs2]sidechaincompress=threshold=0.06:ratio=2.5:attack=15:release=250[f];"
 mix = "[v][m][f]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.93:level=false[a]"
