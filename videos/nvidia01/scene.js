@@ -22,7 +22,7 @@ export default async () => ({
       { t: 30.84 - 29.3, text: 'AMD', px: 72 }, { t: 32.2 - 29.3, text: 'BROADCOM', px: 72 }, { t: 33.0 - 29.3, text: 'GOOGLE', px: 72 },
       { t: 34.9 - 29.3, text: 'AMAZON', px: 72 }, { t: 36.6 - 29.3, text: 'CEREBRAS', px: 72, sub: '"a little bit"' }] }) },
     face(39.2, 46.6, { in: W }),
-    { kind: '2d', t0: 46.6, t1: 55.2, in: WC, draw: wordCard({ y: .36, title: 'NVIDIA\'S HUGE MARGINS PUSHED LABS TO BUILD', word: 'ALTERNATIVES', at: 53.8 - 46.6, px: 150,
+    { kind: '2d', t0: 46.6, t1: 55.2, in: WC, draw: wordCard({ y: .36, title: 'HUGE MARGINS PUSHED AI LABS TO BUILD', word: 'ALTERNATIVES', at: 53.8 - 46.6, px: 150,
       sub: '"massive margins" = incentive', subAt: 47.4 - 46.6 }) },
     face(55.2, 66.2, { in: W }),
     { kind: '2d', t0: 66.2, t1: 84.6, in: WC, draw: barsCard({ title: 'TIME TO SWITCH AWAY FROM NVIDIA', y: .22, bars: [

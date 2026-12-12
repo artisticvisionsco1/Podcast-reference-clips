@@ -49,7 +49,7 @@ export function drawLockup(ctx, L, t, W, H) {
   // measure at scale 1, then fit the widest row into maxW
   const m = document.createElement('canvas').getContext('2d');
   const meas = (r, s) => { m.font = font(r.k, s); return m.measureText(r.w).width; };
-  const gap = k => (k === 's' ? 16 : 20);
+  const gap = k => (k === 's' ? 16 : 36);  // big words need a real space (20 read as 'BroadcomGoogle')
   const rowW = (row, s) => row.filter(r => !r.pos).reduce((a, r, i, arr) => a + meas(r, s) + (i ? gap(r.k) * s : 0), 0);
   const posW = (row, s) => { const p = row.filter(r => r.pos); return p.length ? p.reduce((a, r) => a + meas(r, s), 0) + (p.length > 1 ? 70 * s : 0) : 0; };
   const w1 = Math.max(...L.lines.map(row => Math.max(rowW(row, 1), posW(row, 1))), 1);
