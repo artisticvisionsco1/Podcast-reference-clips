@@ -41,7 +41,7 @@ This account is **completely separate** from the other two channels:
 - Burned-in DOAC boxes/b-roll: cover with cards, or `framed: {crop, y}` on a face shot (top of the frame in a rounded card).
 - **Grade**: `grade4` in prep (richer contrast, teal-slate shadows, golden highlights, natural warm skin, soft bloom).
 - **SFX**: fewer but clean; placed where needed (hook hit, big numbers, list rows `es_tick_glass`, caption emphasis
-  every >=2.6 s). Checked with earshot (`/root/earshot-venv`, measure only: its listening model can't be installed here).
+  every >=2.6 s). Checked with earshot (`/root/earshot-venv`; since 2026-12-12 full install incl. listening models: describe/timeline/critique work; the earshot plugin MCP tools are live; the "CentMind videos" environment setup script installs it in every new session).
   `pop_light` is noisy (-29 dBFS floor), v2 uses `pop_hard` / earshot-made `es_*` sounds in assets/sfx (git-ignored; remake: `earshot make "tick/glass" -o x.wav`, ffmpeg to `assets/sfx/es_tick_glass.mp3`; same for keyboard/mechanical, boom/heavy, whoosh/low, whoosh/soft).
 - Word timings for a clip: `engine/tools/clipwords.py sources/<podcast>.asr.json videos/<v>`.
 
