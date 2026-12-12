@@ -18,7 +18,8 @@ def load(path):
 cache = {}
 def sfx(n):
     if n not in cache:
-        x = load(f"{root}/assets/sfx/{n}.mp3")
+        # "type/file" names (with a slash) come from the CC0 real-SFX library (fetch_sfx_library.py)
+        x = load(f"{root}/assets/sfx-library/{n}.mp3" if "/" in n else f"{root}/assets/sfx/{n}.mp3")
         env = np.convolve(np.abs(x), np.ones(480) / 480, mode="same")
         # loudness-match every sample: RMS of its loudest 200 ms -> 0.2
         w = int(.2 * SR); pkc = int(np.argmax(env)); seg = x[max(0, pkc - w // 2):pkc + w // 2]

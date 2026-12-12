@@ -13,6 +13,8 @@ This account is **completely separate** from the other two channels:
 - Account name / username: TBD
 - Format: short clips in a podcast style (reference clips).
 - **Chosen style (owner, 2026-11-18): "warm cinematic kinetic"**. The study is in `research/style2/STUDY.md`, made from one reference; add more references there as the owner finds them.
+- **Proposed v3 (2026-12-12, waiting for the owner's OK): "warm-dark cinematic"**. 5 new refs were scored in `research/style3/STUDY.md`; R5 (dark + neon keyword) won and is kept in our amber accent.
+  The project skill `.claude/skills/podcast-clip-edit/SKILL.md` holds the full editing pipeline for this account.
 - Rejected style (owner did not like it): **premium minimal** podcast-clip editing. The full study is in `research/premium-minimal/STUDY.md`, and the per-reference breakdowns are in `research/premium-minimal/refXX.md`. The reference mp4s are in the owner's Drive folder "Reference folder podcast clips Claude" and are not committed.
 - The process the owner wants followed: the @josephvideoediting (YouTube) method, i.e. AI/Claude editing of talking-head clips. YouTube blocks transcripts from the cloud, so the owner must paste them.
 - Niche / topics: TBD
