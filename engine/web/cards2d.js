@@ -775,7 +775,7 @@ export function hookOverlay(lines, t1, o = {}) {
 // typeHook('Is NVIDIA a buy at this price?', t1, {y, px, cps})
 export function typeHook(text, t1, o = {}) {
   const px0 = o.px ?? 76, cps = o.cps ?? 22, y0 = o.y ?? .08, t0 = o.at ?? .15;
-  return (ctx, lt, { W, H }) => {
+  const fn = (ctx, lt, { W, H }) => {
     const out = clamp((lt - t1 + .3) / .3); if (lt < t0 || out >= 1) return;
     const n = Math.min(text.length, Math.floor((lt - t0 - .25) * cps) + 1), shown = n > 0 ? text.slice(0, n) : '';
     const done = n >= text.length, k = eBk(clamp((lt - t0) / .35));
@@ -802,4 +802,7 @@ export function typeHook(text, t1, o = {}) {
     if (!done || Math.floor(lt * 2.2) % 2 === 0) { ctx.fillRect(lastX + 6, lastY - px * .42, 7, px * .84); }  // caret
     ctx.restore();
   };
+  // key times (local) for the typing sfx: one real keystroke per visible character
+  fn.typing = [...text].map((c, i) => c === ' ' ? null : t0 + .25 + i / cps).filter(t => t != null && t < t1 - .3);
+  return fn;
 }

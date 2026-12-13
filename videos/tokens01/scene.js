@@ -5,10 +5,10 @@
 import { listCard, wordCard, counterCard, barsCard, typeHook } from '/web/cards2d.js';
 const face = (t0, t1, o = {}) => ({ kind: 'face', t0, t1, src: t0, zoom: { from: 1.0, to: 1.05 }, focus: { x: .5, y: .3 }, in: o.in ?? { type: 'zoomin', dur: .3 }, ...o });
 const W = { type: 'whip', dur: .35 }, WC = { type: 'whip', dur: .4 };
-const tick = t => ({ n: 'es_tick_glass', t, g: .12, align: 'start', max: .5 });
-const hit = (t, g = .18) => ({ n: 'impact_big', t, g, align: 'start', max: 1.1 });
+let hn = 0; const tick = t => ({ n: 'ov_tick1', t, g: .22, align: 'start', max: .2 });
+const hit = (t, g = .18) => ({ n: `ov_hit${(hn++ % 3) + 1}`, t, g: g * 1.15, align: 'start', max: 1.6 });
 export default async () => ({
-  duration: 144.40, faceFps: 24, vignette: .38, leak: .3, grain: 0, cardFx: 2, cardBreaks: 4.5, captions: 'lockup', punchToggle: true, autoPunch: true, handheld: 1,
+  duration: 144.40, faceFps: 24, vignette: .38, leak: .3, grain: 0, cardFx: 2, cardBreaks: 4.5, sfx3: true, captions: 'lockup', punchToggle: true, autoPunch: true, handheld: 1,
   keywords: ['organic', 'fake', 'demand', 'frontier', 'models', 'money', 'open', 'cost', 'tokens', 'routing', 'fortune', 'venture', 'partner', 'podcast', 'success', 'amazing'],
   joins: [4.0, 62.75, 126.917],
   shots: [
@@ -38,7 +38,7 @@ export default async () => ({
   ],
   lockups: [],
   sfx: [
-    hit(1.0, .2), hit(11.8, .14), hit(21.9, .14), hit(24.4), tick(45.8), tick(46.7), tick(47.7), tick(54.7),
+    hit(11.8, .14), hit(21.9, .14), hit(24.4), tick(45.8), tick(46.7), tick(47.7), tick(54.7),
     hit(69.4, .14), tick(86.3), hit(91.3), hit(101.7, .16), hit(118.5, .14), hit(136.2), tick(143.0),
   ],
 });

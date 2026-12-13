@@ -6,10 +6,10 @@
 import { listCard, wordCard, counterCard, barsCard, typeHook } from '/web/cards2d.js';
 const face = (t0, t1, o = {}) => ({ kind: 'face', t0, t1, src: t0, zoom: { from: 1.0, to: 1.05 }, focus: { x: .5, y: .3 }, in: o.in ?? { type: 'zoomin', dur: .3 }, ...o });
 const W = { type: 'whip', dur: .35 }, WC = { type: 'whip', dur: .4 };
-const tick = t => ({ n: 'es_tick_glass', t, g: .12, align: 'start', max: .5 });
-const hit = (t, g = .18) => ({ n: 'impact_big', t, g, align: 'start', max: 1.1 });
+let hn = 0; const tick = t => ({ n: 'ov_tick1', t, g: .22, align: 'start', max: .2 });
+const hit = (t, g = .18) => ({ n: `ov_hit${(hn++ % 3) + 1}`, t, g: g * 1.15, align: 'start', max: 1.6 });
 export default async () => ({
-  duration: 110.92, faceFps: 24, vignette: .38, leak: .3, grain: 0, cardFx: 2, cardBreaks: 4.5, captions: 'lockup', punchToggle: true, autoPunch: true, handheld: 1,
+  duration: 110.92, faceFps: 24, vignette: .38, leak: .3, grain: 0, cardFx: 2, cardBreaks: 4.5, sfx3: true, captions: 'lockup', punchToggle: true, autoPunch: true, handheld: 1,
   keywords: ['growth', 'dangerous', 'bad', 'europe', 'ceo', 'founders', 'choices', 'inequality', 'price', 'france', 'entrepreneurship', 'children', 'stagnation', '1800s', 'national', 'trapped'],
   joins: [5.042],
   shots: [
@@ -42,7 +42,7 @@ export default async () => ({
   ],
   lockups: [],
   sfx: [
-    hit(1.0, .2), tick(9.4), tick(17.3), tick(22.1), hit(28.6, .14), hit(48.3), hit(50.4, .12), hit(60.4, .16),
+    tick(9.4), tick(17.3), tick(22.1), hit(28.6, .14), hit(48.3), hit(50.4, .12), hit(60.4, .16),
     tick(65.2), tick(72.3), tick(75.3), hit(82.0, .16), tick(96.3), hit(97.4), hit(107.9, .16),
   ],
 });

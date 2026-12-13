@@ -355,7 +355,9 @@ export async function boot(name) {
   window.SCENE_EVENTS = { duration: SC.duration,
     transitions: SC.shots.filter(x => x.in).map(x => ({ t: x.t0, type: x.in.type })),
     shots: SC.shots.map(x => ({ t: x.t0, kind: x.kind, cards: (x.cards || []).map(c => x.t0 + c.at) })),
-    sfxGain: SC.sfxGain ?? 1, sfxV2: !!SC._auto, joins: SC.joins || [], runs: SC._auto ? autoRuns(SC._auto) : (SC.lockups || []).flatMap(L => L.lines.flat().map(r => ({ t: r.at, k: r.k, w: r.w }))), sfx: SC.sfx || [] };
+    sfxGain: SC.sfxGain ?? 1, sfxV2: !!SC._auto, sfxV3: !!SC.sfx3,
+    typing: SC.shots.flatMap(x => (x.overlay?.typing || []).map(t => x.t0 + t)),
+    breaks: SC.shots.filter(x => x._break).map(x => x.t0), joins: SC.joins || [], runs: SC._auto ? autoRuns(SC._auto) : (SC.lockups || []).flatMap(L => L.lines.flat().map(r => ({ t: r.at, k: r.k, w: r.w }))), sfx: SC.sfx || [] };
   window.renderFrame = async t => { await frame(t); };
   window.grab = () => out.toDataURL('image/jpeg', 0.96);
 }

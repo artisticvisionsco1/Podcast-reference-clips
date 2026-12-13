@@ -37,8 +37,17 @@ def place(n, t, gain, align="peak", maxlen=None, fade=.08):
 
 # v2 levels (owner 2026-11-20: whooshes were too loud/harsh) -> softer, low-hiss whooshes, ~5 dB lower
 G = ev.get("sfxGain", 1.0)
-place("whoosh_deep_impact", 0.0, .42 * G, align="start", maxlen=1.8)
-for tr in ev["transitions"]:
+V3 = ev.get("sfxV3", False)  # owner 2026-12-13: real recorded sfx (CC0 Freesound via Openverse, earshot-measured), assets/sfx/ov_*
+KEYS = [f"ov_key{i}" for i in range(1, 9)]
+if V3:
+    place("ov_whoosh_deep", 0.0, .40 * G, align="start", maxlen=2.4)
+    for i, t in enumerate(ev.get("typing", [])): place(KEYS[(i * 5) % 8], t, .16 * G * (1 + .12 * ((i * 7) % 3 - 1)), align="start", maxlen=.16)
+for tr in ([] if not V3 else ev["transitions"]):
+    t, ty = tr["t"], tr["type"]; soft = any(abs(t - b) < .01 for b in ev.get("breaks", []))
+    if ty == "whip": place("ov_whip", t + .16, (.32 if soft else .45) * G, maxlen=1.0)
+    elif ty in ("zoomin", "blur", "slide"): place("ov_swish", t + .1, .3 * G)
+if not V3: place("whoosh_deep_impact", 0.0, .42 * G, align="start", maxlen=1.8)
+for tr in ([] if V3 else ev["transitions"]):
     t, ty = tr["t"], tr["type"]
     if ty == "whip": place("air_woosh", t + .14, .42 * G); place("whoosh_cine_fast", t + .16, .12 * G)
     elif ty == "amber": place("whoosh_tunnel", t + .22, .38 * G, maxlen=1.2)
@@ -48,7 +57,11 @@ for sh in ev["shots"]:
     for ct in sh["cards"]: place("sweep_small", ct + .18, .24 * G)
 V2 = ev.get("sfxV2", False)  # owner 2026-12-10: fewer, cleaner sfx (earshot-checked: pop_light has a -29 dBFS noise floor)
 for r in ev["runs"]:
-    if V2:
+    if V3:
+        if r["k"] in ("b", "bo"): place("ov_pop", r["t"] + .03, .16 * G, align="start", maxlen=.3)
+        elif r["k"] == "hl": place(KEYS[int(r["t"] * 10) % 8], r["t"] + .02, .2 * G, align="start", maxlen=.16)
+        elif r["k"] == "sc": place("ov_whoosh_soft", r["t"] + .1, .12 * G, maxlen=1.2)
+    elif V2:
         if r["k"] in ("b", "bo"): place("pop_hard", r["t"] + .03, .13 * G, align="start", maxlen=.25)
         elif r["k"] == "hl": place("es_keyboard_mechanical", r["t"] + .02, .16 * G, align="start", maxlen=.3)
         elif r["k"] == "sc": place("es_whoosh_soft", r["t"] + .1, .18 * G)

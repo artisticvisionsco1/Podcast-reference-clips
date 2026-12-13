@@ -5,10 +5,10 @@
 import { listCard, wordCard, counterCard, barsCard, typeHook } from '/web/cards2d.js';
 const face = (t0, t1, o = {}) => ({ kind: 'face', t0, t1, src: t0, zoom: { from: 1.0, to: 1.05 }, focus: { x: .5, y: .3 }, in: o.in ?? { type: 'zoomin', dur: .3 }, ...o });
 const W = { type: 'whip', dur: .35 }, WC = { type: 'whip', dur: .4 };
-const tick = t => ({ n: 'es_tick_glass', t, g: .12, align: 'start', max: .5 });
-const hit = (t, g = .18) => ({ n: 'impact_big', t, g, align: 'start', max: 1.1 });
+let hn = 0; const tick = t => ({ n: 'ov_tick1', t, g: .22, align: 'start', max: .2 });
+const hit = (t, g = .18) => ({ n: `ov_hit${(hn++ % 3) + 1}`, t, g: g * 1.15, align: 'start', max: 1.6 });
 export default async () => ({
-  duration: 145.2, faceFps: 24, vignette: .38, leak: .3, grain: 0, cardFx: 2, cardBreaks: 4.5, captions: 'lockup', punchToggle: true, autoPunch: true, handheld: 1,
+  duration: 145.2, faceFps: 24, vignette: .38, leak: .3, grain: 0, cardFx: 2, cardBreaks: 4.5, sfx3: true, captions: 'lockup', punchToggle: true, autoPunch: true, handheld: 1,
   keywords: ['half', 'decade', 'lucky', 'return', 'political', 'capital', 'disproportionate', 'labor', 'lowest', 'outsized', 'slow', '401k', 'budget', 'ai'],
   joins: [7.458, 27.25, 75.625],
   shots: [
@@ -36,7 +36,7 @@ export default async () => ({
   ],
   lockups: [],
   sfx: [
-    hit(1.0, .2), hit(22.0), hit(46.9, .14), hit(62.1, .16), tick(69.9), tick(73.3), hit(78.5), tick(88.4),
+    hit(22.0), hit(46.9, .14), hit(62.1, .16), tick(69.9), tick(73.3), hit(78.5), tick(88.4),
     hit(93.6, .14), tick(123.6), hit(131.6), tick(137.4), hit(143.9),
   ],
 });
