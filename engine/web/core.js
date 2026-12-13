@@ -175,7 +175,9 @@ function frames2d(ctx, lt, f) {
 const pushIn = (c, lt) => {
   if (SC?.cardFx === 2) {  // v2: continuous push + slow sway, card is never a still frame (owner 2026-12-10)
     const s = 1 + .07 * (1 - Math.exp(-lt / 6)) + .012 * Math.sin(lt * .7), r = .006 * Math.sin(lt * .45), dx = 10 * Math.sin(lt * .33), dy = 8 * Math.sin(lt * .51 + 1);
-    c.translate(W / 2 + dx, H * .36 + dy); c.rotate(r); c.scale(s, s); c.translate(-W / 2, -H * .36); return;
+    let kick = 0; for (const e of CUR?._ev || []) if (lt >= e) kick = Math.exp(-(lt - e) / .45) * Math.min(1, (lt - e) / .08);  // push kick on each reveal
+    const s2 = s * (1 + .035 * kick), dy2 = dy - 14 * kick;
+    c.translate(W / 2 + dx, H * .36 + dy2); c.rotate(r); c.scale(s2, s2); c.translate(-W / 2, -H * .36); return;
   }
   const s = 1 + Math.min(.05, lt * .006); c.translate(W / 2, H * .36); c.scale(s, s); c.translate(-W / 2, -H * .36); };
 // v2 card light: a soft warm beam sweeps across every ~3.2 s + a glint line (screen blend)
@@ -221,8 +223,9 @@ function grain(ctx, t) {
 
 // ---------- frame composition ----------
 let V, SC;
+let CUR;
 async function drawShot(ctx, shot, t) {
-  const lt = t - shot.t0;
+  const lt = t - shot.t0 + (shot.off ?? 0); CUR = shot;
   ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   if (shot.kind === 'face') await renderFace(V, shot, lt, ctx);
   else if (shot.kind === '3d') render3d(shot, lt, ctx);
@@ -300,6 +303,32 @@ export async function frame(t) {
   octx.globalAlpha = 1; grain(octx, t);
 }
 
+// owner 2026-12-13: a card must never sit still for long and the people must come back.
+// Every 2d shot gets _ev (its sfx hit times, local) for a push kick on each reveal; with SC.cardBreaks = N (s),
+// a card longer than N+2 s is cut into card / framed-face / card: the card shows around its reveals (sfx times),
+// the speaker (framed: top of the source only, so burned-in boxes stay hidden) fills the quiet gaps.
+function cardBreaks(SC) {
+  const sfxT = (SC.sfx || []).map(x => x.t).sort((a, b) => a - b), out = [];
+  for (const sh of SC.shots) {
+    if (sh.kind !== '2d') { out.push(sh); continue; }
+    const ev = sfxT.filter(t => t > sh.t0 + .2 && t < sh.t1 - .1);
+    const N = SC.cardBreaks, dur = sh.t1 - sh.t0;
+    if (!N || dur <= N + 2 || sh.noBreaks) { sh._ev = ev.map(t => t - sh.t0); out.push(sh); continue; }
+    let win = [[sh.t0, sh.t0 + Math.min(3.4, N)]];
+    for (const e of ev) win.push([Math.max(sh.t0, e - .7), Math.min(sh.t1, e + 2.8)]);
+    win.sort((a, b) => a[0] - b[0]); const m = [];
+    for (const w of win) { const l = m[m.length - 1]; if (l && w[0] - l[1] < 2.6) l[1] = Math.max(l[1], w[1]); else m.push([...w]); }
+    if (sh.t1 - m[m.length - 1][1] < 2.6) m[m.length - 1][1] = sh.t1;
+    m.forEach((w, i) => {
+      const off = w[0] - sh.t0, draw = sh.draw;
+      out.push({ ...sh, t0: w[0], t1: w[1], off, in: i ? { type: 'whip', dur: .4 } : sh.in, _ev: ev.map(t => t - sh.t0) });
+      const nx = m[i + 1]?.[0] ?? sh.t1;
+      if (nx - w[1] > .05) out.push({ kind: 'face', t0: w[1], t1: nx, src: w[1], zoom: { from: 1.0, to: 1.05 }, focus: { x: .5, y: .3 },
+        in: { type: 'whip', dur: .35 }, framed: { crop: .6, y: .07, zoom: 1.08 }, _break: true });
+    });
+  }
+  SC.shots = out;
+}
 // sfx for auto lockups: a soft pop/type only on some emphasis words (>= 2.4 s apart), not on every phrase
 function autoRuns(A) { const r = []; let last = -9; for (const L of A) { const e = L.lines.flat().find(x => x.k !== 's'); if (e && e.at - last >= 2.6 && e.k !== 'b') { r.push({ t: e.at, k: e.k, w: e.w }); last = e.at; } } return r; }
 export async function boot(name) {
@@ -308,6 +337,7 @@ export async function boot(name) {
   initThree();
   const mod = await import(`/videos/${name}/scene.js`);
   SC = await mod.default({ THREE, W, H, C, ease, prog, clamp, lerp, warmBg });
+  cardBreaks(SC);
   // captions never hang over a cut: end each lockup .2 s before its shot ends (unless keep)
   for (const L of SC.lockups || []) { if (L.keep) continue; const sh = SC.shots.find(x => L.t0 >= x.t0 - .05 && L.t0 < x.t1); if (sh && sh !== SC.shots[SC.shots.length - 1]) L.t1 = Math.min(L.t1, sh.t1 - .2); }
   if (SC.captions) {  // word-by-word captions from words.json

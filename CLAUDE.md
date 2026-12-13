@@ -54,3 +54,7 @@ This account is **completely separate** from the other two channels:
 
 ## Git
 - Develop on branch `claude/amazing-meitner-wewys4`. Commit and push after each step.
+
+## v3 rules (owner, 2026-12-13: one hook text, no long still cards)
+- **Hook = ONE text only**: the question typed into a single orange pill at the top: `overlay: typeHook('Is NVIDIA a buy at this price?', t1)` (cards2d.js). No big two-liner, no second pill (`hookOverlay` is retired). Write hooks like "Is NVIDIA a buy at this price?": a short, direct question.
+- **No still card for long**: set `cardBreaks: 4.5` in every scene. A card longer than ~6.5 s is cut into card / framed host-guest face / card automatically (core.js `cardBreaks`): the card shows around its reveals (the sfx times in its range) and the speaker comes back in the quiet gaps (framed = top of the source only, so DOAC boxes stay hidden). Every card also gets a push kick on each reveal. Still keep cards short when writing the scene (≤ ~6 s between reveals).

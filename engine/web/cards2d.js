@@ -769,3 +769,36 @@ export function hookOverlay(lines, t1, o = {}) {
     ctx.restore();
   };
 }
+
+// v3 hook (owner 2026-12-13): ONE text only, the question typed into a single orange pill (no second pill / no big two-liner).
+// typeHook('Is NVIDIA a buy at this price?', t1, {y, px, cps})
+export function typeHook(text, t1, o = {}) {
+  const px0 = o.px ?? 76, cps = o.cps ?? 22, y0 = o.y ?? .08, t0 = o.at ?? .15;
+  return (ctx, lt, { W, H }) => {
+    const out = clamp((lt - t1 + .3) / .3); if (lt < t0 || out >= 1) return;
+    const n = Math.min(text.length, Math.floor((lt - t0 - .25) * cps) + 1), shown = n > 0 ? text.slice(0, n) : '';
+    const done = n >= text.length, k = eBk(clamp((lt - t0) / .35));
+    ctx.save(); ctx.globalAlpha = 1 - out;
+    const g = ctx.createLinearGradient(0, 0, 0, H * .3); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * .3);
+    // wrap the FULL text to fix the pill size, then fill it with the typed part
+    let px = px0; ctx.font = `800 ${px}px "Inter Display"`;
+    const maxW = W * .82, words = text.split(' '), lines = []; let cur = '';
+    for (const w of words) { const tr = cur ? cur + ' ' + w : w; if (ctx.measureText(tr).width > maxW && cur) { lines.push(cur); cur = w; } else cur = tr; }
+    lines.push(cur);
+    const lh = px * 1.18, bw = Math.max(...lines.map(l => ctx.measureText(l).width)) + 90, bh = lines.length * lh + 54;
+    const cy = H * y0 + bh / 2, br = .012 * Math.sin(lt * 3.2);
+    ctx.translate(W / 2, cy); ctx.scale((.6 + .4 * k) * (1 + br), (.6 + .4 * k) * (1 + br)); ctx.rotate(.006 * Math.sin(lt * 1.7));
+    ctx.shadowColor = 'rgba(255,106,0,.9)'; ctx.shadowBlur = 60 + 20 * Math.sin(lt * 4); ctx.fillStyle = orangeGrad(ctx, -bh / 2, bh / 2);
+    ctx.beginPath(); ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 30); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = '#1e0d03'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    let left = shown, lastX = 0, lastY = 0;
+    lines.forEach((l, i) => {
+      const part = left.slice(0, l.length); left = left.slice(l.length + 1);
+      const lw = ctx.measureText(l).width, x = -lw / 2, y = -bh / 2 + 27 + lh * (i + .5) + 2;
+      if (part) { ctx.fillText(part, x, y); lastX = x + ctx.measureText(part).width; lastY = y; }
+      else if (!lastY) { lastX = x; lastY = y; }
+    });
+    if (!done || Math.floor(lt * 2.2) % 2 === 0) { ctx.fillRect(lastX + 6, lastY - px * .42, 7, px * .84); }  // caret
+    ctx.restore();
+  };
+}
