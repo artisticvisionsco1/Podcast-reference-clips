@@ -250,7 +250,8 @@ export function barsCard(o) {
     if (o.title) label(ctx, o.title, W / 2, y0, 50, a, 'center', 800);
     o.bars.forEach((b, i) => {
       const k = eIO((lt - (b.t ?? 0)) / .6), y = y0 + 110 + i * 230;
-      label(ctx, b.label, x0, y, 58, clamp((lt - (b.t ?? 0)) / .25), 'left', 800);
+      let lpx = 58; if (b.note) { ctx.save(); ctx.font = '700 34px Inter'; const nw = ctx.measureText(b.note).width; ctx.font = '800 58px Inter'; const lw = ctx.measureText(b.label).width; ctx.restore(); if (lw > w - nw - 40) lpx = Math.max(34, Math.floor(58 * (w - nw - 40) / lw)); }
+      label(ctx, b.label, x0, y, lpx, clamp((lt - (b.t ?? 0)) / .25), 'left', 800);
       ctx.save(); ctx.fillStyle = 'rgba(255,200,150,.1)'; ctx.beginPath(); ctx.roundRect(x0, y + 30, w, 76, 38); ctx.fill();
       ctx.fillStyle = b.hot ? orangeGrad(ctx, y + 30, y + 106) : 'rgba(255,230,200,.75)'; if (b.hot) { ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 36; }
       ctx.beginPath(); ctx.roundRect(x0, y + 30, Math.max(76, w * b.v * k), 76, 38); ctx.fill(); ctx.restore();
