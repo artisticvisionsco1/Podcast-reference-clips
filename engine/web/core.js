@@ -304,7 +304,7 @@ export async function frame(t) {
 function autoRuns(A) { const r = []; let last = -9; for (const L of A) { const e = L.lines.flat().find(x => x.k !== 's'); if (e && e.at - last >= 2.6 && e.k !== 'b') { r.push({ t: e.at, k: e.k, w: e.w }); last = e.at; } } return r; }
 export async function boot(name) {
   V = name;
-  await Promise.all(['400 60px Script','400 60px Brush','400 60px Brush2','400 60px Fancy','500 60px Pop','600 60px Pop','700 60px Pop','800 60px Pop'].map(f => document.fonts.load(f))); await document.fonts.load('800 60px Sans'); await document.fonts.load('400 40px Sans'); await document.fonts.load('600 40px Sans');
+  await Promise.all(['400 60px Script','400 60px Brush','400 60px Brush2','400 60px Fancy','500 60px Pop','600 60px Pop','700 60px Pop','800 60px Pop'].map(f => document.fonts.load(f))); await document.fonts.load('800 60px Sans'); await document.fonts.load('400 40px Sans'); await document.fonts.load('600 40px Sans'); await document.fonts.load('italic 800 60px Serif');
   initThree();
   const mod = await import(`/videos/${name}/scene.js`);
   SC = await mod.default({ THREE, W, H, C, ease, prog, clamp, lerp, warmBg });

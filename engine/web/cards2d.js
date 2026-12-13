@@ -769,3 +769,56 @@ export function hookOverlay(lines, t1, o = {}) {
     ctx.restore();
   };
 }
+
+// ---------- v3 "warm-dark cinematic" (style3 study, R5 look) ----------
+// run several overlays on one shot
+export const overlays = (...fs) => (ctx, lt, env) => { for (const f of fs) if (f) f(ctx, lt, env); };
+// lower-third: amber bar + NAME (uppercase, tracked) + role / podcast credit. Slides in, holds, fades.
+export function lowerThird(name, role, t0, t1, o = {}) {
+  return (ctx, lt, { W, H }) => {
+    const k = clamp((lt - t0) / .45), out = clamp((lt - t1) / .35); if (k <= 0 || out >= 1) return;
+    const x = W * (o.x ?? .09), y = H * (o.y ?? .52), e = eOut(k);
+    ctx.save(); ctx.globalAlpha = 1 - out;
+    const bh = 118 * e; ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 30; ctx.fillStyle = '#ff9a1f'; ctx.fillRect(x, y - bh / 2, 8, bh); ctx.shadowBlur = 0;
+    ctx.beginPath(); ctx.rect(x + 14, y - 80, W, 160); ctx.clip();
+    const dx = (1 - e) * -260;
+    ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 18; ctx.fillStyle = '#fffaf2'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.font = '700 50px Inter'; if ('letterSpacing' in ctx) ctx.letterSpacing = '6px'; ctx.fillText(name.toUpperCase(), x + 34 + dx, y - 6);
+    if ('letterSpacing' in ctx) ctx.letterSpacing = '1px'; ctx.font = '500 32px Inter'; ctx.fillStyle = 'rgba(255,226,190,.85)';
+    ctx.globalAlpha *= clamp((lt - t0 - .25) / .35); ctx.fillText(role, x + 34 + dx * .6, y + 42);
+    ctx.restore();
+  };
+}
+// a neon timeline PAST — NOW — FUTURE. The past and the future labels slide into NOW, which glows big.
+// o = {pastAt, nowAt, futureAt, mergeAt, nowWord?}
+export function nowCard(o) {
+  return (ctx, lt, { W, H, warmBg }) => {
+    warmBg(ctx, .5, .38, 1.1);
+    const cy = H * .4, x0 = W * .1, x1 = W * .9, cx = W / 2;
+    const a = eOut(lt / .35), mg = eIO(clamp((lt - o.mergeAt) / .9));
+    // the line draws on, then shrinks into the centre at the merge
+    const half = (x1 - x0) / 2 * (1 - .82 * mg), pts = [];
+    for (let i = 0; i <= 60; i++) pts.push([cx - half + 2 * half * i / 60, cy]);
+    glowLine(ctx, pts, a, 7);
+    const side = (txt, at, dir, icon) => {
+      const k = clamp((lt - at) / .45); if (k <= 0) return;
+      const px = cx + dir * (half * .78), fade = 1 - clamp(mg * 2.2);
+      ctx.save(); ctx.globalAlpha = eOut(k) * fade; dot(ctx, px, cy, 12);
+      ctx.font = '700 54px Inter'; ctx.textAlign = 'center'; ctx.fillStyle = '#f6e6d2'; if ('letterSpacing' in ctx) ctx.letterSpacing = '8px';
+      ctx.fillText(txt, px, cy + 95 + (1 - eOut(k)) * 30); ctx.restore();
+      lineIcon(ctx, icon, px, cy + 260, 1.05, clamp((lt - at) / .8), fade);
+    };
+    side('PAST', o.pastAt, -1, 'chat');
+    side('FUTURE', o.futureAt, 1, 'pin');
+    const k = clamp((lt - o.nowAt) / .5);
+    if (k > 0) {
+      dot(ctx, cx, cy, 20 + 10 * eOut(k) + 14 * mg);
+      const s = (.6 + .4 * eBk(k)) * (1 + .03 * Math.sin(lt * 2.2)) * (1 + .25 * mg);
+      ctx.save(); ctx.translate(cx, cy - 190 - 40 * mg); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.font = 'italic 800 230px Serif'; ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 70; ctx.fillStyle = '#ff7a10'; ctx.fillText(o.nowWord ?? 'now', 0, 0);
+      const g = ctx.createLinearGradient(0, -180, 0, 20); g.addColorStop(0, '#ffe7a0'); g.addColorStop(.45, '#ffb238'); g.addColorStop(1, '#ff6a00');
+      ctx.shadowBlur = 0; ctx.fillStyle = g; ctx.fillText(o.nowWord ?? 'now', 0, 0); ctx.restore();
+    }
+    if (o.sub) label(ctx, o.sub, cx, cy + 150, 48, clamp((lt - (o.subAt ?? o.mergeAt + .3)) / .4) * mg, 'center', 700);
+  };
+}

@@ -14,6 +14,8 @@ Study: `research/style3/STUDY.md` (5 references scored; R5 "dark + neon keyword"
   The keyword can be a glowing serif italic (R5 look) or a condensed bold uppercase (R1 look). One accent colour: amber `#ff9a1f`.
 - **Hook (0-4 s)**: a cold-open line from the clip + `hookOverlay([line1, LINE2], t1, {key, pill})` that shrinks into the top pill.
 - **Lower-third** (first face shot): an amber bar + the SPEAKER NAME in uppercase mono + the role/podcast. This is also the podcast credit.
+  Code: `overlays(hookOverlay(...), lowerThird(name, role, t0, t1))` in `cards2d.js`. Serif glow keyword: `capKinds: ['gi', 'b', 'gi', ...]`.
+  First v3 sample: `videos/now01` (its `nowCard` is a PAST - NOW - FUTURE neon timeline).
 - **Cut-aways** every 4-8 s: `cards2d.js` cards (list, word, counter, chart, type, chat, profile...) on the warm dark background with neon line icons (`lineIcon`, `iconed`).
   One **recurring "set" scene** per clip (a stylised silhouette of the speakers at a lit table, MEN ONLY) is where the key lines glow.
 - **Extra beats (max 1-2 per clip each)**: a word behind the speaker (segmentation), giant background letters behind a cut-out, a cream "paper quote" card for the best quote.
@@ -28,13 +30,16 @@ Study: `research/style3/STUDY.md` (5 references scored; R5 "dark + neon keyword"
 
 ## Pipeline (`videos/<name>/`)
 1. **Source**: put the episode in `sources/<podcast>.mp4` (git-ignored). Drive files over 10 MB can't come through the Drive connector:
-   ask the owner to share the file as "anyone with the link", then
-   `curl -L -o sources/x.mp4 "https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t"` (not yet tested here).
+   the Drive connector also can't share the owner's uploads, so ask the owner to set "Anyone with the link" (Viewer), then
+   `curl -L -o sources/x.mp4 "https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t"` (works, 789 MB in ~1 min).
+   YouTube downloads are blocked from the cloud. Missing tools in a fresh session: `pip install faster-whisper "opencv-python-headless<5" onnxruntime`,
+   `cd engine && npm install`, and the SR model `engine/models/realesr-general-x4v3.onnx` from
+   huggingface.co/CoderViking/realesr-general-x4v3-onnx (git-ignored).
 2. **Transcript**: `python3 engine/tools/asr_full.py sources/<p>.mp4 sources/<p>.asr.json` (faster-whisper, word timings).
 3. **Pick clips** (30-75 s): a controversial line or a question for the cold open, one clear idea, an ending that lands. Write `cuts.txt`
    (`a b  note` per line, the hook line first), then `python3 engine/tools/build_src.py sources/<p>.mp4 videos/<name>`.
 4. **Words**: `python3 engine/tools/clipwords.py sources/<p>.asr.json videos/<name>`. Check the spelling of names.
-5. **Prep frames**: `python3 engine/tools/prep3.py videos/<name>/src.mp4 videos/<name> --sr-ranges "<face ranges>"` (face-tracked 9:16, grade, SR on faces only).
+5. **Prep frames** (build_src writes `src.mov`; pass `--fps 30` for 29.97 sources): `python3 engine/tools/prep3.py videos/<name>/src.mov videos/<name> --sr-ranges "<face ranges>"` (face-tracked 9:16, grade, SR on faces only).
 6. **Scene**: `videos/<name>/scene.js`, copied from the latest good one (e.g. `videos/waymo01/scene.js`): `face()` shots + `kind:'2d'` cards,
    `hookOverlay` on shot 1, `keywords`, `sfx`. Cover any burned-in podcast graphics with cards or `framed`.
 7. **Stills**: `node engine/render.mjs <name> --stills`, then tile and LOOK at them (captions inside the safe zone, no women, no empty frames).

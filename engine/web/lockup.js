@@ -11,6 +11,7 @@ const KIND = {
   sc: { font: '400 {px}px Brush', px: 176, lh: .8, dur: .34 },
   fw: { font: '400 {px}px Fancy', px: 160, lh: .8, dur: .34 },
   hl: { font: '800 {px}px "Inter Display"', px: 138, lh: 1.12, dur: .5 },
+  gi: { font: 'italic 800 {px}px Serif', px: 150, lh: .9, dur: .38 },   // v3 (style3 R5): glowing amber serif italic, write-on
 };
 const font = (k, s) => KIND[k].font.replace('{px}', Math.round(KIND[k].px * s));
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -29,7 +30,7 @@ function orange(ctx, y0, y1) {
 // draw text with shadow + glow + fill into ctx at (x, base)
 function paint(ctx, r, x, base, s, glowK = 1) {
   const K = KIND[r.k], px = K.px * s; ctx.font = font(r.k, s); ctx.textBaseline = 'alphabetic';
-  const isOr = r.k === 'bo' || r.k === 'sc';
+  const isOr = r.k === 'bo' || r.k === 'sc' || r.k === 'gi';
   // readability shadow
   ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = 26 * s; ctx.shadowOffsetY = 8 * s; ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillText(r.w, x, base); ctx.restore();
   if (isOr) {
@@ -90,7 +91,7 @@ function run(r, x, base, wd, t, s) {
     const sc = 1.38 - .38 * eBack(k);
     c.save(); c.globalAlpha = clamp(k * 3); c.translate(x + wd / 2, base - px * .35); c.scale(sc, sc); c.translate(-(x + wd / 2), -(base - px * .35));
     paint(c, r, x, base, s, 1 + (1 - k) * 1.2); c.restore();
-  } else if (r.k === 'sc' || r.k === 'fw') {
+  } else if (r.k === 'sc' || r.k === 'fw' || r.k === 'gi') {
     // feathered write-on wipe, rendered via tmp canvas
     const mx = 120 * s, my = px * .75;
     tctx.setTransform(1, 0, 0, 1, 0, 0); tctx.clearRect(0, 0, tmp.width, tmp.height);

@@ -16,10 +16,25 @@ def load(path):
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True).stdout
     return np.frombuffer(raw, np.float32).copy()
 cache = {}
+# 2026-12-13: stand-ins picked with `earshot rank` (whoosh: "a soft smooth whoosh transition", boom: "a deep soft cinematic
+# boom hit", tick: "a clean soft glass tick", pop: "a short clean soft pop", key: "a single mechanical keyboard key press")
+LIB_FALLBACK = {
+    "whoosh_deep_impact": "boom/boom_sfx_air_effect_2_d77d16", "impact_big": "boom/boom_sfx_air_effect_1_0fc411",
+    "air_woosh": "whoosh/little_whoosh_3_96814a", "whoosh_cine_fast": "whoosh/backwards_whoosh_99eb67",
+    "whoosh_tunnel": "whoosh/deep_whoosh_1_eab8a6", "swoosh_wind_short": "whoosh/whoosh_bamboo_4_cb134a",
+    "sweep_small": "whoosh/little_whoosh_3_96814a", "es_whoosh_soft": "whoosh/little_whoosh_3_96814a",
+    "es_whoosh_low": "whoosh/deep_whoosh_1_eab8a6", "es_boom_heavy": "boom/boom_sfx_air_effect_2_d77d16",
+    "es_tick_glass": "ding/bell_ding_d47443", "pop_hard": "pop/pop_5_6ff2d0", "pop_light": "pop/pop_5_6ff2d0",
+    "es_keyboard_mechanical": "typing/keyboard_typing_001_wav_4e2f59", "typing_soft": "typing/keyboard_typing_001_wav_4e2f59",
+}
 def sfx(n):
     if n not in cache:
-        # "type/file" names (with a slash) come from the CC0 real-SFX library (fetch_sfx_library.py)
-        x = load(f"{root}/assets/sfx-library/{n}.mp3" if "/" in n else f"{root}/assets/sfx/{n}.mp3")
+        # "type/file" names (with a slash) come from the CC0 real-SFX library (fetch_sfx_library.py); an old assets/sfx
+        # name whose file is missing (fresh session) falls back to its earshot-ranked library stand-in (LIB_FALLBACK)
+        p = f"{root}/assets/sfx/{n}.mp3"
+        if "/" in n: p = f"{root}/assets/sfx-library/{n}.mp3"
+        elif not os.path.exists(p) and n in LIB_FALLBACK: p = f"{root}/assets/sfx-library/{LIB_FALLBACK[n]}.mp3"
+        x = load(p)
         env = np.convolve(np.abs(x), np.ones(480) / 480, mode="same")
         # loudness-match every sample: RMS of its loudest 200 ms -> 0.2
         w = int(.2 * SR); pkc = int(np.argmax(env)); seg = x[max(0, pkc - w // 2):pkc + w // 2]
@@ -52,7 +67,7 @@ for r in ev["runs"]:
     if V2:
         if r["k"] in ("b", "bo"): place("pop_hard", r["t"] + .03, .13 * G, align="start", maxlen=.25)
         elif r["k"] == "hl": place("es_keyboard_mechanical", r["t"] + .02, .16 * G, align="start", maxlen=.3)
-        elif r["k"] == "sc": place("es_whoosh_soft", r["t"] + .1, .18 * G)
+        elif r["k"] in ("sc", "gi"): place("es_whoosh_soft", r["t"] + .1, .18 * G)
     elif r["k"] in ("b", "bo"): place("pop_light", r["t"] + .03, .22 * G)
     elif r["k"] == "hl": place("typing_soft", r["t"], .4 * G, align="start", maxlen=.55)
 for e in ev.get("sfx", []): place(e["n"], e["t"], e.get("g", .4), e.get("align", "peak"), e.get("max"))

@@ -120,7 +120,7 @@ export function buildLockups(words, SC) {
   };
   const isNum = w => /\d/.test(w);
   const score = w => { const n = norm(w); if (!n || WEAK.has(n)) return isNum(w) ? 6 : 0; return (kw.has(n) ? 4 : 0) + (isNum(w) ? 5 : 0) + Math.min(3, n.length / 3) + (/^[A-Z]/.test(w) ? .5 : 0); };
-  const KINDS = ['bo', 'b', 'bo', 'hl', 'bo', 'sc', 'b', 'bo', 'hl', 'b'];
+  const KINDS = SC.capKinds || ['bo', 'b', 'bo', 'hl', 'bo', 'sc', 'b', 'bo', 'hl', 'b'];
   const out = [];
   phrases.forEach((p, pi) => {
     const txt = p.map((x, i) => clean(x.w, i));
@@ -136,10 +136,11 @@ export function buildLockups(words, SC) {
     let k = KINDS[pi % KINDS.length];
     if (isNum(em)) k = em.length <= 12 ? 'hl' : 'bo';
     if (k === 'sc' && (em.length > 12 || /[\d$%?]/.test(em))) k = 'bo';
+    if (k === 'gi' && (em.length > 16 || /[\d$%]/.test(em))) k = 'bo';
     if (k === 'hl' && em.length > 14) k = 'bo';
     const sh = shotOf(p[0].s), face = sh.kind === 'face' && !sh.framed, fr = !!sh.framed;
     const small = (i0, i1) => p.slice(i0, i1).map((x, j) => ({ w: txt[i0 + j], k: 's', at: x.s - .03 }));
-    const big = (k === 'hl' || k === 'sc') ? [{ w: em, k, at: p[a].s - .05 }] : p.slice(a, b + 1).map((x, j) => ({ w: txt[a + j], k, at: x.s - .05 }));
+    const big = (k === 'hl' || k === 'sc' || k === 'gi') ? [{ w: em, k, at: p[a].s - .05 }] : p.slice(a, b + 1).map((x, j) => ({ w: txt[a + j], k, at: x.s - .05 }));
     const lines = [small(0, a), big, small(b + 1, p.length)].filter(r => r.length);
     const nx = phrases[pi + 1];
     const lastE = p[p.length - 1].e;
