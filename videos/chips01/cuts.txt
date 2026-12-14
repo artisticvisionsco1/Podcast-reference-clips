@@ -1,0 +1,4 @@
+# sources/podcast06.mp4 (DOAC, Professor Jiang). hook teaser, then how one chip needs the whole world
+448.75 455.60  HOOK: you're not just seeing a piece of metal and plastic, you're really seeing the world converging together
+313.40 335.30  this is a semiconductor; 3 critical elements: silicon, gallium, germanium
+340.55 455.60  impossible tech; China 60-70% silicon, 70% gallium, 90% germanium; US design -> Taiwan/Malaysia; ASML $400M machines; chips to China
