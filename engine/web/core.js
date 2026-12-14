@@ -173,7 +173,7 @@ function frames2d(ctx, lt, f) {
 
 // ---------- 2D backgrounds ----------
 const pushIn = (c, lt) => {
-  if (SC?.cardFx === 2) {  // v2: continuous push + slow sway, card is never a still frame (owner 2026-12-10)
+  if (SC?.cardFx >= 2) {  // v2: continuous push + slow sway, card is never a still frame (owner 2026-12-10)
     const s = 1 + .07 * (1 - Math.exp(-lt / 6)) + .012 * Math.sin(lt * .7), r = .006 * Math.sin(lt * .45), dx = 10 * Math.sin(lt * .33), dy = 8 * Math.sin(lt * .51 + 1);
     let kick = 0; for (const e of CUR?._ev || []) if (lt >= e) kick = Math.exp(-(lt - e) / .45) * Math.min(1, (lt - e) / .08);  // push kick on each reveal
     const s2 = s * (1 + .035 * kick), dy2 = dy - 14 * kick;
@@ -221,6 +221,76 @@ function grain(ctx, t) {
   ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.drawImage(grainC[Math.floor(t * FPS) % 6], 0, 0, W, H); ctx.restore();
 }
 
+
+// ---------- cardFx 3 (owner 2026-12-14: more detailed motion graphics on cards) ----------
+// soft out-of-focus warm discs drifting slowly (depth layer behind the dust)
+function bokeh(c, lt, seed) {
+  let sd = 11 + Math.floor(seed * 17) % 89; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  c.save(); c.globalCompositeOperation = 'screen';
+  for (let i = 0; i < 9; i++) {
+    const x = rnd() * W + Math.sin(lt * .21 + i) * 40, y = ((rnd() * H - lt * (6 + rnd() * 8)) % H + H) % H, r = 40 + rnd() * 90;
+    const g = c.createRadialGradient(x, y, 0, x, y, r); const a = (.05 + .05 * Math.sin(lt * .6 + i) ** 2) * Math.min(1, lt / .8);
+    g.addColorStop(0, `rgba(255,170,80,${a})`); g.addColorStop(.7, `rgba(255,140,50,${a * .5})`); g.addColorStop(1, 'rgba(255,140,50,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  }
+  c.restore();
+}
+// HUD layer: corner brackets that draw in, a slow dashed orbit ring with a travelling dot, a scan line and tick rulers
+function hud(c, lt, shot) {
+  const k = ease.out(clamp(lt / .7)), cy = H * (shot.hudY ?? .36);
+  c.save(); c.strokeStyle = '#ffb347'; c.lineCap = 'round';
+  // corner brackets (frame the content area), breathing slightly
+  const bw = W * .86 + 10 * Math.sin(lt * 1.1), bh = H * .5 + 12 * Math.sin(lt * .9), x0 = (W - bw) / 2, y0 = cy - bh / 2, L = 70 * k;
+  c.globalAlpha = .55 * k; c.lineWidth = 4; c.shadowColor = 'rgba(255,140,40,.9)'; c.shadowBlur = 14;
+  for (const [x, y, sx, sy] of [[x0, y0, 1, 1], [x0 + bw, y0, -1, 1], [x0, y0 + bh, 1, -1], [x0 + bw, y0 + bh, -1, -1]]) {
+    c.beginPath(); c.moveTo(x + sx * L, y); c.lineTo(x, y); c.lineTo(x, y + sy * L); c.stroke();
+  }
+  // dashed orbit ring behind the content + travelling dot
+  const R = W * .42; c.shadowBlur = 0; c.globalAlpha = .13 * k; c.lineWidth = 2; c.setLineDash([6, 18]);
+  c.beginPath(); c.arc(W / 2, cy, R, lt * .15, lt * .15 + 6.283 * k); c.stroke(); c.setLineDash([]);
+  c.globalAlpha = .22 * k; c.beginPath(); c.arc(W / 2, cy, R * .78, -lt * .22, -lt * .22 + 1.6 * k); c.stroke();
+  const a = lt * .5; c.globalAlpha = .8 * k; c.fillStyle = '#ffe2b0'; c.shadowColor = '#ff8a20'; c.shadowBlur = 20;
+  c.beginPath(); c.arc(W / 2 + R * Math.cos(a), cy + R * Math.sin(a), 5, 0, 7); c.fill();
+  // scan line sweeping down through the bracket area
+  const sk = ((lt * .35) % 1), sy = y0 + bh * sk; c.shadowBlur = 0;
+  const g = c.createLinearGradient(x0, 0, x0 + bw, 0); g.addColorStop(0, 'rgba(255,170,80,0)'); g.addColorStop(.5, `rgba(255,190,110,${.12 * k * Math.sin(Math.PI * sk)})`); g.addColorStop(1, 'rgba(255,170,80,0)');
+  c.fillStyle = g; c.fillRect(x0, sy - 1.5, bw, 3);
+  // tick rulers on the left/right edges, scrolling
+  c.globalAlpha = .25 * k; c.lineWidth = 2;
+  for (let i = 0; i < 26; i++) {
+    const y = y0 + ((i * 26 + lt * 30) % bh), len = i % 5 ? 10 : 22;
+    c.beginPath(); c.moveTo(x0 - 26, y); c.lineTo(x0 - 26 + len, y); c.moveTo(x0 + bw + 26, y); c.lineTo(x0 + bw + 26 - len, y); c.stroke();
+  }
+  c.restore();
+}
+// on every reveal (sfx time): a glowing shockwave ring, a spark burst and a quick glint sweep
+function bursts(c, lt, shot) {
+  const cy = H * (shot.hudY ?? .36);
+  for (const [j, e] of (shot._ev || []).entries()) {
+    const d = lt - e; if (d < 0 || d > .9) continue;
+    const k = d / .9, cx = W / 2 + (j % 2 ? 1 : -1) * 40;
+    c.save(); c.globalCompositeOperation = 'screen';
+    // shockwave
+    c.globalAlpha = (1 - k) ** 2 * .7; c.strokeStyle = '#ffc070'; c.lineWidth = 10 * (1 - k) + 1; c.shadowColor = '#ff8a20'; c.shadowBlur = 30;
+    c.beginPath(); c.arc(cx, cy, 60 + ease.out(k) * W * .55, 0, 7); c.stroke();
+    // sparks
+    let sd = 31 + j * 977; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    c.fillStyle = '#ffe6bf'; c.shadowBlur = 16;
+    for (let i = 0; i < 18; i++) {
+      const ang = rnd() * 6.283, sp = 380 + rnd() * 520, dd = ease.out(Math.min(1, d / .7)) * sp * .9;
+      const x = cx + Math.cos(ang) * dd, y = cy + Math.sin(ang) * dd + 120 * d * d, r = (2 + rnd() * 4) * (1 - k);
+      c.globalAlpha = (1 - k) * .9; c.beginPath(); c.arc(x, y, Math.max(.1, r), 0, 7); c.fill();
+    }
+    // glint sweep
+    if (d < .45) {
+      const gk = d / .45, x = lerp(-.2, 1.2, ease.inOut(gk)) * W; c.translate(x, cy); c.rotate(-.5); c.shadowBlur = 0;
+      const g = c.createLinearGradient(-90, 0, 90, 0); g.addColorStop(0, 'rgba(255,220,170,0)'); g.addColorStop(.5, `rgba(255,225,180,${.22 * Math.sin(Math.PI * gk)})`); g.addColorStop(1, 'rgba(255,220,170,0)');
+      c.globalAlpha = 1; c.fillStyle = g; c.fillRect(-90, -H, 180, H * 2);
+    }
+    c.restore();
+  }
+}
+
 // ---------- frame composition ----------
 let V, SC;
 let CUR;
@@ -232,10 +302,12 @@ async function drawShot(ctx, shot, t) {
   else if (shot.kind === '2d') {
     // cardFx (opt-in per scene): ambient motion behind the card + a slow push-in, so a card never sits still
     if (SC.cardFx) {
-      const bg = (c, ...a) => { warmBg(c, ...a); c.restore(); ambient(c, lt, shot.t0); if (SC.cardFx === 2) beam(c, lt, shot.t0); c.save(); pushIn(c, lt); };
+      const fx3 = SC.cardFx >= 3;
+      const bg = (c, ...a) => { warmBg(c, ...a); c.restore(); if (fx3) bokeh(c, lt, shot.t0); ambient(c, lt, shot.t0); if (SC.cardFx >= 2) beam(c, lt, shot.t0); if (fx3) hud(c, lt, shot); c.save(); pushIn(c, lt); };
       ctx.save(); pushIn(ctx, lt);
       shot.draw(ctx, lt, { W, H, C, ease, prog, clamp, lerp, warmBg: bg });
       ctx.restore();
+      if (fx3) bursts(ctx, lt, shot);
     } else shot.draw(ctx, lt, { W, H, C, ease, prog, clamp, lerp, warmBg });
   }
   else if (shot.kind === 'stack') await renderStack(ctx, shot, lt);
@@ -337,6 +409,7 @@ export async function boot(name) {
   initThree();
   const mod = await import(`/videos/${name}/scene.js`);
   SC = await mod.default({ THREE, W, H, C, ease, prog, clamp, lerp, warmBg });
+  globalThis.SCFX = SC.cardFx ?? 0;
   cardBreaks(SC);
   // captions never hang over a cut: end each lockup .2 s before its shot ends (unless keep)
   for (const L of SC.lockups || []) { if (L.keep) continue; const sh = SC.shots.find(x => L.t0 >= x.t0 - .05 && L.t0 < x.t1); if (sh && sh !== SC.shots[SC.shots.length - 1]) L.t1 = Math.min(L.t1, sh.t1 - .2); }

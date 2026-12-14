@@ -186,6 +186,21 @@ export function a1cCard(ctx, lt, { W, H, warmBg }) {
 }
 
 // ---------- podcast02 (Bernie Sanders) generic cards ----------
+
+// cardFx 3 details (owner 2026-12-14): underline that draws under a big word/number, a shimmer across it
+const FX3 = () => (globalThis.SCFX ?? 0) >= 3;
+function underline(ctx, cx, y, w, k, lt) {
+  if (k <= 0) return; const kk = eOut(k), hw = w / 2 * kk;
+  ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = orangeGrad(ctx, y - 4, y + 4); ctx.lineWidth = 8; ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 24;
+  ctx.beginPath(); ctx.moveTo(cx - hw, y); ctx.lineTo(cx + hw, y); ctx.stroke();
+  ctx.fillStyle = '#fff1d0'; ctx.beginPath(); ctx.arc(cx + hw, y, 7 + 2 * Math.sin(lt * 4), 0, 7); ctx.arc(cx - hw, y, 5, 0, 7); ctx.fill(); ctx.restore();
+}
+function shimmer(ctx, cx, cy, w, h, lt, per = 2.6) {
+  const k = (lt % per) / per; if (k > .45) return; const kk = k / .45, x = cx - w / 2 - 120 + (w + 240) * kk;
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.translate(x, cy); ctx.rotate(-.35);
+  const g = ctx.createLinearGradient(-60, 0, 60, 0); g.addColorStop(0, 'rgba(255,240,210,0)'); g.addColorStop(.5, `rgba(255,240,210,${.35 * Math.sin(Math.PI * kk)})`); g.addColorStop(1, 'rgba(255,240,210,0)');
+  ctx.fillStyle = g; ctx.fillRect(-60, -h, 120, h * 2); ctx.restore();
+}
 const eBk = k => { k = clamp(k); return 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2); };
 // pictogram person (male silhouette: round head + shoulders), lit = glowing orange, else dim outline
 export function person2d(ctx, x, y, s, lit, k = 1) {
@@ -205,7 +220,10 @@ export function counterCard(o) {
     const txt = (o.pre ?? '') + (o.dec ? v.toFixed(o.dec) : Math.round(v).toLocaleString('en-US')) + (o.suf ?? '');
     const pk = clamp((lt - (o.at ?? .1) - (o.dur ?? 1.2)) / .3);
     const ap = clamp((lt - (o.at ?? .1) + .15) / .25);  // number appears when it is said (no idle $0)
-    if (ap > 0) { ctx.save(); ctx.translate(W / 2, y); const s = (1 + .08 * Math.sin(pk * Math.PI)) * (.7 + .3 * eBk(ap)); ctx.scale(s, s); bigNum(ctx, txt, 0, 0, o.px ?? 240, a * ap); ctx.restore(); }
+    if (ap > 0) { ctx.save(); ctx.translate(W / 2, y); const s = (1 + .08 * Math.sin(pk * Math.PI)) * (.7 + .3 * eBk(ap)); ctx.scale(s, s); bigNum(ctx, txt, 0, 0, o.px ?? 240, a * ap);
+      if (FX3()) { const P = o.px ?? 240; ctx.font = `800 ${P}px "Inter Display"`; const ww = ctx.measureText(txt).width; shimmer(ctx, 0, -P * .35, ww, P * .6, lt - (o.at ?? .1) - (o.dur ?? 1.2));
+        underline(ctx, 0, 26, ww * .9, (lt - (o.at ?? .1) - (o.dur ?? 1.2)) / .5, lt); }
+      ctx.restore(); }
     if (o.sub) label(ctx, o.sub, W / 2, y + 90, 50, clamp((lt - (o.subAt ?? 1)) / .3), 'center', 700);
     if (o.sub2) { const k2 = clamp((lt - o.sub2At) / .35); ctx.save(); ctx.globalAlpha = k2; pill(ctx, o.sub2, W / 2, y + 190, k2 * 1.2, true); ctx.restore(); }
     if (o.dots) dotsField(ctx, lt, W, H, o.dots);
@@ -254,7 +272,13 @@ export function barsCard(o) {
       label(ctx, b.label, x0, y, lpx, clamp((lt - (b.t ?? 0)) / .25), 'left', 800);
       ctx.save(); ctx.fillStyle = 'rgba(255,200,150,.1)'; ctx.beginPath(); ctx.roundRect(x0, y + 30, w, 76, 38); ctx.fill();
       ctx.fillStyle = b.hot ? orangeGrad(ctx, y + 30, y + 106) : 'rgba(255,230,200,.75)'; if (b.hot) { ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 36; }
-      ctx.beginPath(); ctx.roundRect(x0, y + 30, Math.max(76, w * b.v * k), 76, 38); ctx.fill(); ctx.restore();
+      const bwid = Math.max(76, w * b.v * k); ctx.beginPath(); ctx.roundRect(x0, y + 30, bwid, 76, 38); ctx.fill(); ctx.restore();
+      if (FX3() && k > 0) { ctx.save(); ctx.beginPath(); ctx.roundRect(x0, y + 30, bwid, 76, 38); ctx.clip(); const sx = x0 + ((lt * 260 + i * 200) % (bwid + 300)) - 150;
+        const g = ctx.createLinearGradient(sx - 80, 0, sx + 80, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,250,235,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(sx - 80, y + 30, 160, 76); ctx.restore();
+        ctx.save(); ctx.globalCompositeOperation = 'screen'; const tx = x0 + bwid - 38, ty = y + 68, pr = 30 + 6 * Math.sin(lt * 5 + i); const rg = ctx.createRadialGradient(tx, ty, 0, tx, ty, pr * 2.2); rg.addColorStop(0, 'rgba(255,230,180,.9)'); rg.addColorStop(.3, 'rgba(255,150,50,.45)'); rg.addColorStop(1, 'rgba(255,120,30,0)');
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(tx, ty, pr * 2.2, 0, 7); ctx.fill(); ctx.restore();
+        // scale ticks under the bar
+        ctx.save(); ctx.globalAlpha = .35 * clamp((lt - (b.t ?? 0)) / .4); ctx.strokeStyle = '#ffd1a0'; ctx.lineWidth = 2; for (let q = 0; q <= 10; q++) { const xx = x0 + w * q / 10; ctx.beginPath(); ctx.moveTo(xx, y + 118); ctx.lineTo(xx, y + (q % 5 ? 128 : 138)); ctx.stroke(); } ctx.restore(); }
       if (b.note) label(ctx, b.note, x0 + w, y, 34, clamp((lt - (b.t ?? 0) - .5) / .3), 'right', 700);
     });
   };
@@ -399,7 +423,9 @@ export function wordCard(o) {
     if (o.title) label(ctx, o.title, W / 2, cy - 170, 48, a, 'center', 800);
     const k = (lt - (o.at ?? .1)) / .3;
     if (k > 0) { ctx.save(); ctx.translate(W / 2, cy); const s = (.7 + .3 * eBk(clamp(k))) * (1 + .025 * Math.sin(Math.max(0, lt - (o.at ?? .1) - .3) * 1.6)); ctx.scale(s, s); ctx.font = `800 ${o.px ?? 150}px "Inter Display"`;
-      const fz = Math.min(o.px ?? 150, (o.px ?? 150) * (W - 140) / ctx.measureText(o.word).width); bigNum(ctx, o.word, 0, 0, fz, clamp(k * 2)); ctx.restore(); }
+      const fz = Math.min(o.px ?? 150, (o.px ?? 150) * (W - 140) / ctx.measureText(o.word).width); bigNum(ctx, o.word, 0, 0, fz, clamp(k * 2));
+      if (FX3()) { ctx.font = `800 ${fz}px "Inter Display"`; const ww = ctx.measureText(o.word).width; shimmer(ctx, 0, -fz * .35, ww, fz * .6, lt - (o.at ?? .1) - .4); underline(ctx, 0, fz * .32, ww * .9, (k - 1.2) / 1.6, lt); }
+      ctx.restore(); }
     if (o.sub) label(ctx, o.sub, W / 2, cy + 150, 50, clamp((lt - (o.subAt ?? 1)) / .3), 'center', 700);
     if (o.pill) { const k2 = (lt - o.pillAt) / .3; if (k2 > 0) pill(ctx, o.pill, W / 2, cy + 270, k2 * 1.3, true); }
   };
