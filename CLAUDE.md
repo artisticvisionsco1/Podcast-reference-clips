@@ -23,8 +23,11 @@ This account is **completely separate** from the other two channels:
 ## Content rules (owner)
 - **Never show women anywhere: not in b-roll, cut-aways, thumbnails or assets** (owner, 2026-11-18). Check every b-roll clip frame-by-frame before using it; skip any shot with a woman in it, even a partial one such as hands.
 - Credit the original podcast in the post caption.
-- **No background music** (owner, 2026-12-07): the audio is voice + soft whooshes/impacts only. `engine/tools/audio.py` adds no music unless a music file is passed as its 2nd arg.
-  - Trial (owner, 2026-12-12): nvidia01, capex02 and change01 get a LOW nasheed bed (`assets/music/nasheed_wonder.m4a`, git-ignored, owner upload) at -28 LUFS via `videos/<v>/music` ("<file> <LUFS>"). The owner decides after watching whether to keep music; until then the default stays no music.
+- **Background music = HALAL only** (owner, 2026-12-17: "ab se videos mein halal background music"): every new video gets a low, voice-only bed: no instruments, no drums/daf, no synths. Never use adhan, Quran recitation or zikr as a music bed, and no chants of other faiths (hymns, mantras).
+  - Current bed: `assets/music/nasheed_darbuna.m4a` (git-ignored). Source: Freesound 723798 "Darbuna Darbuna" by Muminoon, CC0 (no credit needed), preview `https://cdn.freesound.org/previews/723/723798_15701441-hq.mp3`, then ffmpeg `highpass=f=90,lowpass=f=5500` to m4a. Earshot AudioSet reads every 15 s window as Chant / A capella / Vocal music, with no percussion.
+  - Mix: `MUSIC_I=-28 python3 engine/tools/audio.py <v> assets/music/nasheed_darbuna.m4a` (ducked under the voice by sidechain), and write `videos/<v>/music` ("<file> <LUFS>").
+  - Before using a new bed, check it with earshot: real voice, no instrument labels, not "scary".
+  - Older history: 2026-12-07 no music; 2026-12-12 trial with `nasheed_wonder.m4a` on nvidia01, capex02, change01.
 
 ## Quality + captions rules (owner, 2026-12-09: TikTok flagged low quality; captions were missing words)
 - **Every word gets a caption** (2026-12-10: now in the lockup style, `captions: 'lockup'`, see v2 rules; `captions: true` = old uppercase style, not used) (engine/web/captions.js, from words.json). Old keyword lockups are not drawn when captions are on; their hl/bo/sc/b words become caption keywords.
