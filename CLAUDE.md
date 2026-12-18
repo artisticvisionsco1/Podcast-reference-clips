@@ -75,3 +75,9 @@ This account is **completely separate** from the other two channels:
   `gaugeCard` (ring gauges that fill and count up). Use them to replace burned-in DOAC map graphics (`noBreaks: true` on
   those cards so no framed break shows the graphic).
 - Avoid clips that are inflammatory or speculative-violent (war strategy, attacks, sieges); pick explainers with real numbers.
+
+## v5 rules (owner, 2026-12-18: not going viral -> shorter clips, stronger first frame, 4K)
+- Every video 61+ s (TikTok Creator Rewards), aim 62-75 s, ONE idea per clip. Face-heavy: cards only on the key word / number / diagram (~1/3 of the time).
+- Hook question readable from frame 0: `typeHook(text, t1, { instant: true })` (no empty pill, no typing).
+- Best available source: compare files, take the highest-quality copy (podcast07: 1080p 0.85 Mbps replaced 720p 0.35 Mbps).
+- **4K delivery**: `touch videos/<v>/4k` -> encode.sh first runs `engine/tools/encode4k.sh` (2160x3840 lanczos + CAS sharpen, HEVC crf 14 10-bit, no size cap, ~130 MB per 70 s) into `renders4k/` (git-ignored). Deliver the 4K file; the 94 MB 1080p copy stays in git as backup.

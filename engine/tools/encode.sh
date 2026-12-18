@@ -3,7 +3,8 @@
 # owner 2026-12-09: TikTok flagged low quality -> HEVC gives ~40 % more quality than x264 at the same size.
 # usage: engine/tools/encode.sh <name>   (reads renders/<name>.mp4, writes it back)
 set -e
-v=$1; in=renders/$v.mp4; tmp=out/$v.upload.mp4; log=out/$v.x265
+v=$1; in=renders/$v.mp4; [ -f videos/$v/4k ] && bash engine/tools/encode4k.sh $v  # 4K master first (owner 2026-12-18)
+ tmp=out/$v.upload.mp4; log=out/$v.x265
 D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$in")
 A=$(ffprobe -v error -select_streams a:0 -show_entries stream=bit_rate -of csv=p=0 "$in"); A=${A:-192000}
 VB=$(python3 -c "print(min(16000, int((94e6*8/$D - $A)/1000*0.985)))")
