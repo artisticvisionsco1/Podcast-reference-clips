@@ -25,7 +25,7 @@ export default async () => ({
     card(39.6, 43.2, wordCard({ y: .34, title: "YOU'RE EXPERIMENTING, SO YOU", word: "CAN'T FAIL", at: 1.75, px: 140 })),
     face(43.2, 65.0, { in: W }),
     card(65.0, 70.75, listCard({ title: 'IN AN EXPERIMENT', y: .22, items: [
-      { text: 'NO WRONG OR RIGHT', t: .54 }, { text: 'YOU JUST LEARN SOMETHING', t: 1.72 }, { text: 'NO FAILURE. NO SUCCESS.', t: 4.54 }] }), { in: W }),
+      { text: 'NO WRONG OR RIGHT', t: .54 }, { text: 'YOU JUST LEARN', t: 1.72 }, { text: 'NO FAILURE. NO SUCCESS.', t: 4.54 }] }), { in: W }),
   ],
   lockups: [],
   sfx: [ hit(12.6), tick(24.8), tick(26.3), tick(28.2), tick(30.0), hit(32.5, .14), hit(41.35), tick(65.5), tick(66.7), hit(69.5) ],

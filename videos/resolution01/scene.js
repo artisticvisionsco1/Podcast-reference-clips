@@ -19,13 +19,13 @@ export default async () => ({
     card(12.6, 16.9, wordCard({ y: .34, title: 'MOST RESOLUTIONS COME FROM', word: 'SHAME', at: .93, px: 210, sub: '"I\'m not good enough"', subAt: 3.17 })),
     face(16.9, 21.5, { in: W }),
     card(21.5, 28.6, listCard({ title: 'TWO WAYS TO SET A GOAL', y: .22, items: [
-      { text: '"I SHOULD"  →  NO CHANGE', t: 2.55 }, { text: '"I WANT"  →  REAL CHANGE', t: 6.2 }] })),
+      { text: '"SHOULD" → NO CHANGE', t: 2.55 }, { text: '"WANT" → REAL CHANGE', t: 6.2 }] })),
     face(28.6, 39.4, { in: W }),
     card(39.4, 44.0, wordCard({ y: .34, title: 'A PART OF YOUR BRAIN CALLED THE', word: 'HABENULA', at: 1.43, px: 150, sub: 'its job: stop you failing twice', subAt: 3.2 })),
     face(44.0, 61.0, { in: W }),
     card(61.0, 66.2, flowCard({ title: 'HOW ONE SLIP KILLS A GOAL', nodes: [
       { id: 'd', label: 'DIET', x: .2, y: .22, at: .45 },
-      { id: 'c', label: 'ONE CAKE', x: .8, y: .22, at: 1.55 },
+      { id: 'c', label: 'CAKE', x: .8, y: .22, at: 1.55 },
       { id: 'q', label: 'I QUIT', x: .5, y: .48, at: 3.53, hot: true }],
       links: [{ a: 'd', b: 'c', at: 1.6, pk: 'SLIP', bend: -.2 }, { a: 'c', b: 'q', at: 3.6, pk: 'SHAME' }],
       pill: 'THE HABENULA SAYS: STOP TRYING', pillAt: 4.2, pillY: .66 })),
