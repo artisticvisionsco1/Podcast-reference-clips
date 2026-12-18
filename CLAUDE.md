@@ -81,3 +81,4 @@ This account is **completely separate** from the other two channels:
 - Hook question readable from frame 0: `typeHook(text, t1, { instant: true })` (no empty pill, no typing).
 - Best available source: compare files, take the highest-quality copy (podcast07: 1080p 0.85 Mbps replaced 720p 0.35 Mbps).
 - **4K delivery**: `touch videos/<v>/4k` -> encode.sh first runs `engine/tools/encode4k.sh` (2160x3840 lanczos + CAS sharpen, HEVC crf 14 10-bit, no size cap, ~130 MB per 70 s) into `renders4k/` (git-ignored). Deliver the 4K file; the 94 MB 1080p copy stays in git as backup.
+- Genuine look (owner 2026-12-18): natural colours and faces, no random colour washes: leak .12, vignette .3; check a raw-vs-prepped frame before rendering.
