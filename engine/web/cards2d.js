@@ -800,11 +800,12 @@ export function hookOverlay(lines, t1, o = {}) {
 // v3 hook (owner 2026-12-13): ONE text only, the question typed into a single orange pill (no second pill / no big two-liner).
 // typeHook('Is NVIDIA a buy at this price?', t1, {y, px, cps})
 export function typeHook(text, t1, o = {}) {
-  const px0 = o.px ?? 76, cps = o.cps ?? 22, y0 = o.y ?? .08, t0 = o.at ?? .15;
+  // o.instant (owner 2026-12-18): the full question is readable from frame 0 (no empty pill), with a small pop
+  const px0 = o.px ?? 76, cps = o.cps ?? 22, y0 = o.y ?? .08, t0 = o.instant ? 0 : (o.at ?? .15);
   const fn = (ctx, lt, { W, H }) => {
     const out = clamp((lt - t1 + .3) / .3); if (lt < t0 || out >= 1) return;
-    const n = Math.min(text.length, Math.floor((lt - t0 - .25) * cps) + 1), shown = n > 0 ? text.slice(0, n) : '';
-    const done = n >= text.length, k = eBk(clamp((lt - t0) / .35));
+    const n = o.instant ? text.length : Math.min(text.length, Math.floor((lt - t0 - .25) * cps) + 1), shown = n > 0 ? text.slice(0, n) : '';
+    const done = n >= text.length, k = o.instant ? 1 + .06 * Math.exp(-lt * 6) * Math.sin(lt * 18) : eBk(clamp((lt - t0) / .35));
     ctx.save(); ctx.globalAlpha = 1 - out;
     const g = ctx.createLinearGradient(0, 0, 0, H * .3); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * .3);
     // wrap the FULL text to fix the pill size, then fill it with the typed part
@@ -825,11 +826,11 @@ export function typeHook(text, t1, o = {}) {
       if (part) { ctx.fillText(part, x, y); lastX = x + ctx.measureText(part).width; lastY = y; }
       else if (!lastY) { lastX = x; lastY = y; }
     });
-    if (!done || Math.floor(lt * 2.2) % 2 === 0) { ctx.fillRect(lastX + 6, lastY - px * .42, 7, px * .84); }  // caret
+    if (!o.instant && (!done || Math.floor(lt * 2.2) % 2 === 0)) { ctx.fillRect(lastX + 6, lastY - px * .42, 7, px * .84); }  // caret
     ctx.restore();
   };
   // key times (local) for the typing sfx: one real keystroke per visible character
-  fn.typing = [...text].map((c, i) => c === ' ' ? null : t0 + .25 + i / cps).filter(t => t != null && t < t1 - .3);
+  fn.typing = o.instant ? [] : [...text].map((c, i) => c === ' ' ? null : t0 + .25 + i / cps).filter(t => t != null && t < t1 - .3);
   return fn;
 }
 
