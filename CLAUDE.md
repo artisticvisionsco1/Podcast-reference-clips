@@ -17,7 +17,7 @@ This account is **completely separate** from the other two channels:
 - The process the owner wants followed: the @josephvideoediting (YouTube) method, i.e. AI/Claude editing of talking-head clips. YouTube blocks transcripts from the cloud, so the owner must paste them.
 - Niche / topics: TBD
 - Voice(s): TBD
-- Length: TBD
+- **Length (owner, 2026-12-18): every video at least 61 s (TikTok Creator Rewards needs >1 min).** Aim for 62-75 s: over 60 s for CRP, but short for completion rate (the 135-150 s clips were too long). One idea per clip.
 - Post caption format: TBD
 
 ## Content rules (owner)
