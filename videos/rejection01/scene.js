@@ -22,7 +22,7 @@ export default async () => ({
     card(44.5, 52.2, flowCard({ title: 'HE FLIPPED WHAT FAILURE MEANS', nodes: [
       { id: 'r', label: 'NO', x: .22, y: .26, at: .4 },
       { id: 'w', label: '+1', x: .78, y: .26, at: 6.2, hot: true }],
-      links: [{ a: 'r', b: 'w', at: 3.4, pk: 'REJECTED', bend: -.2 }],
+      links: [{ a: 'r', b: 'w', at: 3.4, pk: '+$40', bend: -.2 }],
       pill: 'EVERY "NO" = A WIN', pillAt: 6.4, pillY: .5 })),
     face(52.2, 60.0, { in: W }),
     card(60.0, 64.5416, wordCard({ y: .34, title: 'FLIP THE MEANING, AND YOUR', word: 'HABENULA', at: 3.35, px: 150, sub: "stops telling you to quit", subAt: 3.9 }), { in: W }),

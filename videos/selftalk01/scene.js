@@ -25,7 +25,7 @@ export default async () => ({
     card(67.6, 72.375, flowCard({ title: 'WHERE THAT VOICE COMES FROM', nodes: [
       { id: 'p', label: 'PARENTS', x: .22, y: .26, at: .3 },
       { id: 'h', label: 'YOUR HEAD', x: .78, y: .26, at: 1.9, hot: true }],
-      links: [{ a: 'p', b: 'h', at: .9, pk: 'WORDS', bend: -.2 }],
+      links: [{ a: 'p', b: 'h', at: .9, pk: 'TONE', bend: -.2 }],
       pill: 'AN ECHO. NOT YOU.', pillAt: 3.8, pillY: .5 }), { noBreaks: true }),
   ],
   lockups: [],
