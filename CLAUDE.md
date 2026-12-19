@@ -82,3 +82,11 @@ This account is **completely separate** from the other two channels:
 - Best available source: compare files, take the highest-quality copy (podcast07: 1080p 0.85 Mbps replaced 720p 0.35 Mbps).
 - **4K delivery**: `touch videos/<v>/4k` -> encode.sh first runs `engine/tools/encode4k.sh` (2160x3840 lanczos + CAS sharpen, HEVC crf 14 10-bit, no size cap, ~130 MB per 70 s) into `renders4k/` (git-ignored). Deliver the 4K file; the 94 MB 1080p copy stays in git as backup.
 - Genuine look (owner 2026-12-18): natural colours and faces, no random colour washes: leak .12, vignette .3; check a raw-vs-prepped frame before rendering.
+
+## v6 rules (owner, 2026-12-19: TikTok analytics review, CRP pays $0)
+- Diagnosis: every eligible clip (car alarm 6.5K, Mac 4.8K...) shows RPM $0.00 since July, small clips show "Insufficient views" (<~1K qualified views per video). Plain re-posted podcast clips are not paid as original content; psychology topics flop with this audience (US men 35+); most viewers leave at 0:01.
+- **Format "text commentary + clip"** (owner chose: NO voiceover, never the owner's voice, no AI voice): an original on-screen hook/claim at frame 0, our own explainer cards/diagrams between short clip parts ("Here's how this works ↓", numbers, step diagrams), and a takeaway card at the end ("Do this today: ..."). The clip is a part of the video, not all of it. Trial: 3 videos; keep only if they perform.
+- **Topics only**: hacking / scams / security, and money / tax / billionaires. No psychology, self-help or generic AI.
+- **No AI upscaling (SR off)**: a post got the "Likely contains AI-generated media" label. Plain lanczos 4K only.
+- Frame 0 = guest face toward camera + big bold number/shock text. 62-75 s. Guest name + topic keyword in the caption.
+- Posting: 1 (max 2) strong videos per day, not 3-4.
