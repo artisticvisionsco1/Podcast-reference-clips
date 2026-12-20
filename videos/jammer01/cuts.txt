@@ -1,0 +1,7 @@
+# sources/podcast08.mp4 (Shawn Ryan Show, Ryan Montgomery). A pocket gadget can knock Wi-Fi cameras and doorbells offline. hook teaser, then the parts
+4639.47 4644.93  HOOK: I could jam your Wi-Fi network right now; any cameras on Wi-Fi get knocked offline
+1987.60 2006.48  a wireless camera outside: I could target just that device; how do you narrow it down?
+2022.74 2033.58  or just do a de-auth flood: hits everything, knocks it offline
+4675.45 4693.65  protocol kill: Wi-Fi, video cameras, wireless cameras, doorbells, drones, anything with a remote
+4659.27 4665.75  flooding the air with garbage on the same frequency
+4612.06 4618.64  jamming is a federal crime, but people can still do it
