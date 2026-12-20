@@ -1,12 +1,17 @@
 """prep v3 (owner 2026-11-20: skin tone off, not sharp/HD): face-tracked 9:16 crop; Real-ESRGAN on the FACE region
 at native source pixels (no pre-downscale), feather-blended over a Lanczos base; grade3 (skin-protected) + clamped sharpen.
-Usage: prep3.py <src.mp4> <out_dir> [--sr-ranges "a-b,..."]   (whole file; times in src seconds)
+Usage: prep3.py <src.mp4> <out_dir> [--sr] [--sr-ranges "a-b,..."]   (whole file; times in src seconds)
+v6 (owner 2026-12-19): AI super-resolution is OFF by default (a post got TikTok's "AI-generated media" label); pass --sr
+to turn it back on. Without it each frame gets a plain clean-up instead: deblock + light hqdn3d on the source decode
+(low-bitrate 1 Mbps sources are blocky), then Lanczos, grade4 and the clamped sharpen.
 Writes <out_dir>/frames/00001.jpg..., audio.wav (frame-exact), shots.json."""
 import sys, os, json, subprocess, numpy as np, cv2
 sys.path.insert(0, os.path.dirname(__file__)); from grade import grade3, grade4, sharpen
 src, out = sys.argv[1], sys.argv[2]
 FPS = int(sys.argv[sys.argv.index('--fps') + 1]) if '--fps' in sys.argv else 24; SW, SH = 1920, 1080; CW = int(SH * 9 / 16)  # 24 fps = source rate: no duplicate SR frames
 os.makedirs(f"{out}/frames", exist_ok=True)
+USE_SR = "--sr" in sys.argv
+CLEAN = "deblock=filter=weak:block=8:alpha=0.06:beta=0.04:gamma=0.04:delta=0.04,hqdn3d=1.2:1.0:3:3"
 RANGES = [tuple(map(float, r.split("-"))) for r in sys.argv[sys.argv.index("--sr-ranges") + 1].split(",")] if "--sr-ranges" in sys.argv else None
 
 def frames(vf, w, h):
@@ -44,22 +49,23 @@ for a, b in zip(cuts, cuts[1:]):
         for j in range(len(arr)): fbox[a + j] = (sm[j][0], sm[j][1], sz)
     shots.append({"f0": a, "f1": b, "t0": round(a / FPS, 3), "t1": round(b / FPS, 3), "cx": round(cx, 3), "faces": len(v)})
 
-import onnxruntime as ort
-sess = ort.InferenceSession(os.path.join(os.path.dirname(__file__), "..", "models", "realesr-general-x4v3.onnx"), providers=["CPUExecutionProvider"])
-iname = sess.get_inputs()[0].name
+if USE_SR:
+    import onnxruntime as ort
+    sess = ort.InferenceSession(os.path.join(os.path.dirname(__file__), "..", "models", "realesr-general-x4v3.onnx"), providers=["CPUExecutionProvider"])
+    iname = sess.get_inputs()[0].name
 K = 1080 / CW
 def sr(img):
     inp = cv2.cvtColor(img, cv2.COLOR_BGR2RGB).astype(np.float32) / 255
     o = sess.run(None, {iname: inp.transpose(2, 0, 1)[None]})[0][0].transpose(1, 2, 0)
     return cv2.cvtColor((np.clip(o, 0, 1) * 255).astype(np.uint8), cv2.COLOR_RGB2BGR)
 START = int(sys.argv[sys.argv.index("--from") + 1]) if "--from" in sys.argv else 0   # resume
-for i, f in enumerate(frames("null", SW, SH)):
+for i, f in enumerate(frames("null" if USE_SR else CLEAN, SW, SH)):
     if i >= N: break
     if i < START: continue
     x0 = int(round(centre[i] * SW - CW / 2)); crop = np.ascontiguousarray(f[:, x0:x0 + CW])
     up = cv2.resize(crop, (1080, 1920), interpolation=cv2.INTER_LANCZOS4)
     t = i / FPS
-    if fbox[i] and (RANGES is None or any(a - .3 <= t <= b + .3 for a, b in RANGES)):
+    if USE_SR and fbox[i] and (RANGES is None or any(a - .3 <= t <= b + .3 for a, b in RANGES)):
         fx, fy, s = fbox[i]; fx -= x0
         half = s * 1.25; ax, bx_ = int(max(0, fx - half)), int(min(CW, fx + half)); ay, by = int(max(0, fy - half * 1.15)), int(min(SH, fy + half * 1.35))
         if bx_ - ax > 24 and by - ay > 24:
