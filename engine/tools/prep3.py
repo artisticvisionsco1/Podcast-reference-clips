@@ -42,11 +42,19 @@ if os.path.exists(cj):
         f = int(round(c["off"] * FPS))
         if 0 < f < N and all(abs(f - x) > 3 for x in cuts): cuts.append(f)
     cuts = sorted(set(cuts))
+# --cxt 5.4-8.2=.72,16.1-22.7=.72 : time range (s) -> forced crop centre; its ends become cuts too (missed soft cuts)
+CXT = [(*map(float, k.split("-")), float(v)) for k, v in (kv.split("=") for kv in sys.argv[sys.argv.index("--cxt") + 1].split(","))] if "--cxt" in sys.argv else []
+for a_, b_, _ in CXT:
+    for f in (int(round(a_ * FPS)), int(round(b_ * FPS))):
+        if 0 < f < N and all(abs(f - x) > 3 for x in cuts): cuts.append(f)
+cuts = sorted(set(cuts))
 centre = np.zeros(N); fbox = [None] * N; shots = []
 # --cx 0=.34,3=.2 : force the crop centre of shot i (face detector locked onto a painting / the wrong person)
 CXO = {int(k): float(v) for k, v in (kv.split("=") for kv in sys.argv[sys.argv.index("--cx") + 1].split(","))} if "--cx" in sys.argv else {}
 for si, (a, b) in enumerate(zip(cuts, cuts[1:])):
     v = [bx for bx in boxes[a:b] if bx is not None]
+    for a_, b_, c_ in CXT:
+        if a_ <= (a + b) / 2 / FPS < b_: CXO[si] = c_
     if si in CXO: v = [bx for bx in v if abs((bx[0] + bx[2] / 2) / SW - CXO[si]) < .1]
     cx = CXO.get(si, float(np.median([(x + w / 2) / SW for x, y, w, h in v])) if v else .5)
     cx = min(1 - CW / 2 / SW, max(CW / 2 / SW, cx)); centre[a:b] = cx
