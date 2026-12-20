@@ -23,7 +23,7 @@ This account is **completely separate** from the other two channels:
 ## Content rules (owner)
 - **Never show women anywhere: not in b-roll, cut-aways, thumbnails or assets** (owner, 2026-11-18). Check every b-roll clip frame-by-frame before using it; skip any shot with a woman in it, even a partial one such as hands.
 - Credit the original podcast in the post caption.
-- **Background music = HALAL only** (owner, 2026-12-17: "ab se videos mein halal background music"): every new video gets a low, voice-only bed: no instruments, no drums/daf, no synths. Never use adhan, Quran recitation or zikr as a music bed, and no chants of other faiths (hymns, mantras).
+- **Background music = HALAL only** (owner, 2026-12-17; clarified 2026-12-20: "awaz wala nai kaha, halal music kaha tha"): a nasheed-style bed = vocals + daf / drums / percussion is OK (HalalBeats style). No melodic instruments (guitar, piano, strings, synth leads). Ask the owner which bed before re-rendering. Never use adhan, Quran recitation or zikr as a music bed, and no chants of other faiths (hymns, mantras).
   - Current bed: `assets/music/nasheed_darbuna.m4a` (git-ignored). Source: Freesound 723798 "Darbuna Darbuna" by Muminoon, CC0 (no credit needed), preview `https://cdn.freesound.org/previews/723/723798_15701441-hq.mp3`, then ffmpeg `highpass=f=90,lowpass=f=5500` to m4a. Earshot AudioSet reads every 15 s window as Chant / A capella / Vocal music, with no percussion.
   - Mix: `MUSIC_I=-28 python3 engine/tools/audio.py <v> assets/music/nasheed_darbuna.m4a` (ducked under the voice by sidechain), and write `videos/<v>/music` ("<file> <LUFS>").
   - Before using a new bed, check it with earshot: real voice, no instrument labels, not "scary".
