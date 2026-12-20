@@ -31,12 +31,24 @@ for i, f in enumerate(frames("scale=480:270", 480, 270)):
     if prev is not None and np.abs(g.astype(int) - prev).mean() > 28: cuts.append(i)
     prev = g.astype(int)
     det = list(face.detectMultiScale(g, 1.1, 5, minSize=(20, 20))) or list(prof.detectMultiScale(g, 1.1, 5, minSize=(20, 20)))
+    # paintings on the set wall sit high in the frame: drop faces whose centre is in the top 25% (speaker faces sit lower)
+    det = [d for d in det if d[1] + d[3] / 2 > .25 * 270]
     boxes.append([v * 4 for v in max(det, key=lambda d: d[2] * d[3])] if det else None)
 N = len(boxes); cuts.append(N)
+# the clip's own joins (cuts.json offsets) are always shot cuts: dark cross-shot joins can slip under the diff threshold
+cj = os.path.join(out, "cuts.json")
+if os.path.exists(cj):
+    for c in json.load(open(cj))[1:]:
+        f = int(round(c["off"] * FPS))
+        if 0 < f < N and all(abs(f - x) > 3 for x in cuts): cuts.append(f)
+    cuts = sorted(set(cuts))
 centre = np.zeros(N); fbox = [None] * N; shots = []
-for a, b in zip(cuts, cuts[1:]):
+# --cx 0=.34,3=.2 : force the crop centre of shot i (face detector locked onto a painting / the wrong person)
+CXO = {int(k): float(v) for k, v in (kv.split("=") for kv in sys.argv[sys.argv.index("--cx") + 1].split(","))} if "--cx" in sys.argv else {}
+for si, (a, b) in enumerate(zip(cuts, cuts[1:])):
     v = [bx for bx in boxes[a:b] if bx is not None]
-    cx = float(np.median([(x + w / 2) / SW for x, y, w, h in v])) if v else .5
+    if si in CXO: v = [bx for bx in v if abs((bx[0] + bx[2] / 2) / SW - CXO[si]) < .1]
+    cx = CXO.get(si, float(np.median([(x + w / 2) / SW for x, y, w, h in v])) if v else .5)
     cx = min(1 - CW / 2 / SW, max(CW / 2 / SW, cx)); centre[a:b] = cx
     if v:  # smoothed face box per frame (median size for the shot, moving-average centre)
         sz = float(np.median([w for x, y, w, h in v]))
