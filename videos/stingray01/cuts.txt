@@ -1,0 +1,12 @@
+# sources/podcast08.mp4 (Shawn Ryan Show, Ryan Montgomery). A $9 hacked Verizon hotspot (Rayhunter) shows a live red "stingray" warning in Shawn's studio. hook teaser, then the parts (profanity skipped)
+3326.45 3328.29  HOOK: I actually have a warning here
+3331.71 3335.03  HOOK: look at this. There's a red warning
+3128.95 3132.83  they're about nine dollars on eBay
+3146.45 3150.59  I modified this hotspot with custom firmware called Rayhunter
+3184.48 3192.72  you would never know this isn't a real hotspot
+3209.65 3222.39  green line = no stingrays; how the feds or certain people can track your phone's location
+3228.69 3231.51  a way to determine if your phone's being tracked
+3339.22 3345.64  I seriously didn't set this up, I swear
+3350.78 3358.64  a device within proximity; first time I've ever seen a warning
+3410.39 3420.13  this is why you need one of these; nine bucks; a hacked Verizon hotspot
+3516.86 3522.36  what do you do if it's red? phone in airplane mode / a faraday bag

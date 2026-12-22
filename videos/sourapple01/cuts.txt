@@ -1,0 +1,9 @@
+# sources/podcast08.mp4 (Shawn Ryan Show, Ryan Montgomery). Live "Sour Apple" Bluetooth attack floods Shawn's iPhone with fake pop-ups, even in airplane mode. Fix: Settings > Bluetooth off. hook teaser, then the demo
+4812.27 4815.67  HOOK: it makes your phone unusable, even if you're in airplane mode
+4730.57 4738.43  the last thing I'll show you: the Sour Apple attack; you're on the newest iPhone?
+4745.91 4756.75  I'm not gonna break your phone; I just enabled Sour Apple; even airplane mode won't change anything
+4758.81 4762.41  join this Apple TV; keep hitting X
+4769.67 4784.43  you're in airplane mode; Apple TV keyboard, password autofill, wireless audio sync, transfer phone number
+4791.99 4804.41  sign in: shows your iCloud ID; little mistakes Apple makes that pop up on someone's screen
+4812.27 4824.25  unusable even in airplane mode; only fix: Settings, turn Bluetooth off (not control center)
+4825.41 4832.71  most people assume airplane mode turns all channels off, but it's not

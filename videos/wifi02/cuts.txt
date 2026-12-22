@@ -1,0 +1,11 @@
+# sources/podcast08.mp4 (Shawn Ryan Show, Ryan Montgomery). Live demo: fake "Free WiFi" steals Shawn's Google password. hook teaser, then the parts
+2262.41 2265.01  HOOK: Shawn just got a network that said free wi-fi
+2174.26 2181.94  go to settings, wi-fi, you should see a free wi-fi there
+2203.23 2209.63  sign into your google account, put in shawn at gmail.com
+2212.45 2214.60  then put in whatever password you want
+2246.61 2253.17  we got Shawn at gmail.com, password: hack this (wide shot, covered by a card)
+2265.01 2270.13  it could have been airport, hotel, starbucks wi-fi
+2301.25 2311.17  it created a fake google captive portal; no way to tell from the real login
+2319.15 2327.17  in captive portals the url just says captive.apple.com; no way to tell
+2676.95 2691.13  Shawn: Holiday Inn Guest vs Holiday Inn Express Guest; they make them look identical
+2770.47 2775.43  just don't trust public wi-fi
