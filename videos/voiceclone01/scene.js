@@ -17,11 +17,11 @@ export default async () => ({
     card(12.2, 20.393, counterCard({ label: 'OUT OF 20,000 FOLLOWERS', to: 10000, at: 2.4, dur: .9, px: 170, y: .32, sub: 'are probably scammers', subAt: 3.5 }), { in: W, noBreaks: true }),
     face(20.393, 21.3, { in: W }),
     card(21.3, 31.4, flowCard({ title: "HERE'S HOW IT WORKS ↓", nodes: [
-      { id: 'p', label: 'YOU POST A VIDEO', x: .5, y: .2, at: .5 },
-      { id: 'r', label: 'THEY RIP YOUR AUDIO', x: .5, y: .37, at: 1.3 },
-      { id: 'c', label: 'AI CLONES YOUR VOICE', x: .5, y: .54, at: 6.9, hot: true },
-      { id: 'f', label: 'FAKE CALL TO FAMILY', x: .5, y: .71, at: 8.8 }],
-      links: [{ a: 'p', b: 'r', at: 1.4, pk: 'AUDIO' }, { a: 'r', b: 'c', at: 7.0, pk: 'AI' }, { a: 'c', b: 'f', at: 8.9, pk: 'HELP!' }] }), { in: W, noBreaks: true }),
+      { id: 'p', label: 'VIDEO', sub: 'you post', x: .5, y: .2, at: .5 },
+      { id: 'r', label: 'AUDIO', sub: 'they rip it', x: .5, y: .37, at: 1.3 },
+      { id: 'c', label: 'AI CLONE', sub: 'of your voice', x: .5, y: .54, at: 6.9, hot: true },
+      { id: 'f', label: 'FAKE CALL', sub: 'to your family', x: .5, y: .71, at: 8.8 }],
+      links: [{ a: 'p', b: 'r', at: 1.4, pk: 'MP3' }, { a: 'r', b: 'c', at: 7.0, pk: 'AI' }, { a: 'c', b: 'f', at: 8.9, pk: 'HELP!' }] }), { in: W, noBreaks: true }),
     face(31.4, 38.2, { in: W }),
     card(38.2, 45.915, listCard({ title: 'WHAT YOUR POSTS GIVE THEM', y: .2, items: [
       { text: 'THEIR NAMES', t: .4 }, { text: 'THEIR FACES', t: 1.3 }, { text: 'WHERE THEY LIVE', t: 3.4 }, { text: 'THEIR VOICES', t: 5.1 }] }), { in: W, noBreaks: true }),
