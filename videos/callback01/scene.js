@@ -12,10 +12,11 @@ export default async () => ({
   keywords: ['last', 'chance', 'virus', 'computer', 'nuke', 'Shawn.exe.', 'bear.', 'enter.', 'screen', 'freaking', 'spinning', 'gummy', 'David,', 'scamming', 'internet.', 'Delhi.', 'five', 'friends,', 'spare', 'Ryan', 'mess', 'luck.', 'watching'],
   joins: [5.213, 14.638, 18.474, 29.776, 41.578, 59.135, 64.64, 69.227],
   shots: [
-    face(0, 5.213, { in: null, overlay: typeHook("They crashed a scammer's PC live on the show", 5.2, { instant: true }) }),
+    face(0, 5.213, { in: null, overlay: typeHook("They crashed a scammer's PC live", 5.2, { instant: true }) }),
     face(5.213, 14.638, { in: W }),
     face(14.638, 18.474, { in: W }),
-    face(18.474, 29.776, { in: W, zoom: { from: 1.0, to: 1.0 } }),
+    face(18.474, 23.4, { in: W, zoom: { from: 1.0, to: 1.0 } }),
+    card(23.4, 29.776, wordCard({ title: "THE SCAMMER'S SCREEN RIGHT NOW", word: 'CRASHING', at: 1.4, px: 150, y: .3, sub: 'gummy bears eat his CPU', subAt: 2.6 }), { in: W, noBreaks: true }),
     face(29.776, 41.578, { in: W }),
     face(41.578, 44.5, { in: W }),
     card(44.5, 50.6, flowCard({ title: "HERE'S HOW THEY GOT IN ↓", nodes: [
@@ -28,8 +29,8 @@ export default async () => ({
     face(59.135, 64.64, { in: W }),
     face(64.64, 69.227, { in: W }),
     card(69.227, 72.271, listCard({ title: 'DO THIS TODAY', y: .2, items: [
-      { text: 'NEVER LET A STRANGER REMOTE IN', t: .2 }, { text: 'REAL TECH SUPPORT NEVER CALLS YOU', t: 1.2 }] }), { in: W, noBreaks: true }),
+      { text: 'NO STRANGER REMOTES IN', t: .2 }, { text: 'TECH SUPPORT NEVER CALLS', t: 1.2 }] }), { in: W, noBreaks: true }),
   ],
   lockups: [],
-  sfx: [ hit(17.9), hit(20.3, .14), hit(44.8, .14), hit(46.0), tick(47.4), tick(48.8), tick(69.4), tick(70.4) ],
+  sfx: [ hit(17.9), hit(20.3, .14), hit(24.8), hit(44.8, .14), hit(46.0), tick(47.4), tick(48.8), tick(69.4), tick(70.4) ],
 });
