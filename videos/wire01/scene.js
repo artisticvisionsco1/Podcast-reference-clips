@@ -16,9 +16,9 @@ export default async () => ({
     card(2.043, 6.005, counterCard({ label: 'WIRE TRANSFER PENDING', to: 25000, at: .3, dur: .9, pre: '$', px: 170, y: .32, sub: 'already sent', subAt: 1.0 }), { in: W, noBreaks: true }),
     face(6.005, 7.632, { in: W }),
     card(7.632, 16.0, flowCard({ title: "HERE'S WHAT HE'S DOING ↓", nodes: [
-      { id: 's', label: 'SCAMMER', sub: 'remoted into her PC', x: .5, y: .2, at: .3 },
-      { id: 'b', label: 'HER BANK', sub: 'he opens it himself', x: .5, y: .38, at: 1.6, hot: true },
-      { id: 'w', label: 'WIRE', sub: 'she drives to send it', x: .5, y: .56, at: 5.2 }],
+      { id: 's', label: 'SCAMMER', sub: 'remoted in', x: .5, y: .2, at: .3 },
+      { id: 'b', label: 'HER BANK', sub: 'he opens it', x: .5, y: .38, at: 1.6, hot: true },
+      { id: 'w', label: 'WIRE', sub: 'she sends it', x: .5, y: .56, at: 5.2 }],
       links: [{ a: 's', b: 'b', at: 1.7, pk: 'CLICK' }, { a: 'b', b: 'w', at: 5.3, pk: '$' }] }), { in: W, noBreaks: true }),
     face(16.0, 18.85, { in: W }),
     card(18.85, 21.143, wordCard({ title: 'NEVER SAVE PASSWORDS IN', word: 'YOUR BROWSER', at: .5, px: 130, y: .3 }), { in: W, noBreaks: true }),
