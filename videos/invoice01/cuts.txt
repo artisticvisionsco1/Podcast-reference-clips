@@ -1,0 +1,9 @@
+# sources/podcast09.mkv (Shawn Ryan Show #347, Pierogi / Scammer Payback). The fake-invoice PDF scam: "Amazon charged you $1,500 / you bought a gun, call this number" -> YOU call THEM. hook teaser, then the parts
+4762.22 4769.00  HOOK: Hey, we're Amazon. You've been charged for an iPhone for $1,500. Call this number if it wasn't you
+4752.94 4758.10  mass emails to a hundred thousand people, could be millions
+4775.46 4784.10  wouldn't Gmail stop this? their spam protection has always been really bad
+4789.16 4800.30  scammers get around spam protection; they send PDF files; on the inside it's malicious
+4810.90 4815.75  a phishing PDF: they will never know the difference
+4817.26 4830.00  click a link inside the PDF? no, you just open it; looks like Norton, Amazon or PayPal
+4840.08 4855.80  grandma sees it: "you bought a gun"; negative reaction; you call them up; it's you calling them
+4856.12 4858.90  opening the PDF file doesn't give them access
