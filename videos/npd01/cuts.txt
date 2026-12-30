@@ -1,0 +1,5 @@
+# sources/podcast10_4k.mkv (The Diary Of A CEO: Ryan Montgomery, "Do These 3 Things Before You Get Hacked!"). National Public Data breach: 2.8 billion records, SSN out there; check + freeze your credit.
+1270.56 1274.62  HOOK: 2.8 billion records that were exposed to the internet
+1274.84 1293.98  300 million Americans; over 30 = every address, phone, SSN in full out there
+1294.34 1303.52  harm: credit cards in your name, impersonate, steal identity
+1303.78 1339.55  check free (npd.pentester.com), freeze your credit: stops cards, loans, mortgages in your name

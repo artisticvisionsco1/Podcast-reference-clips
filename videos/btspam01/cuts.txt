@@ -1,0 +1,5 @@
+# sources/podcast10_4k.mkv (DOAC: Ryan Montgomery). Bluetooth spam demo: phone in airplane mode still gets pop-ups; turn Bluetooth off in Settings.
+2246.00 2249.36  HOOK: Apple doesn't disable your Bluetooth by putting it in airplane mode
+2181.40 2226.66  demo: airplane mode, press play, everyone in the studio gets pop-ups, phone unusable
+2227.30 2242.30  how: fake Apple devices advertising at a high rate
+2250.44 2258.32  fix: Settings > Bluetooth > off

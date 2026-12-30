@@ -1,0 +1,6 @@
+# sources/podcast10_4k.mkv (DOAC: Ryan Montgomery). KARR car alarm: dealer pre-installs it, master key left in old app, 2.2M cars; fix = check app/logo, update firmware.
+3261.78 3264.74  HOOK: 2.2 million cars are affected in the United States
+3202.80 3212.00  KARR is a big alarm system installed into cars; offered at the dealership
+3217.40 3247.55  dealer already installed it; researchers found the attack; full control over your car
+3248.15 3260.35  company left a master key in plain text in an old app
+3286.90 3306.40  only patch: check app / logo on windshield, update firmware

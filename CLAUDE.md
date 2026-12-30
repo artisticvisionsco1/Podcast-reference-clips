@@ -87,3 +87,23 @@ This account is **completely separate** from the other two channels:
 - **No AI upscaling (SR off)**: a post got the "Likely contains AI-generated media" label. Plain lanczos 4K only.
 - Frame 0 = guest face toward camera + big bold number/shock text. 62-75 s. Guest name + topic keyword in the caption.
 - Posting: 1 (max 2) strong videos per day, not 3-4.
+
+## v7 rules (owner, 2026-12-30: analytics review of Dec 20-29 posts + 4K sources)
+- **First second decides everything** (every post dropped at 0:01-0:02): the clip's first spoken word must be a number or a
+  strong noun ("2.8 billion records…", "2.2 million cars…", "Apple doesn't…"), never "so / and / but / when / oh my gosh / all right".
+  Check the audio energy at the cut: ASR word starts can be ~0.3 s off, a leftover "and"/"were" must not be heard.
+  clipwords drops a word that starts before the cut: re-add it to words.json by hand (s ≈ 0.04).
+- **Frame 0 = the real thing**: guest face or the live demo (phone with the pop-up, the gadget), never a blurry hand or an
+  empty wide. If the hook's own shot is weak, show a clean demo shot under the hook audio with `face(0, t1, { src: <s> })`
+  (only for shots without a talking face: no lip-sync issue).
+- **Topics that work** (views): Ryan Montgomery gadgets / attacks (airplane mode 2,150, screen crab 1,398, WiFi 1,179,
+  $9 tracker 1,115; car alarm 6.5K earlier). Scam clips retain well but get fewer views. Avoid dark/child-crime segments (764).
+- **Caption**: hook line + credit + `#ryanmontgomery` (guest name, people search it) + 2 topic tags + `#cybersecurity #fyp`.
+- **Posting**: 2:00 AM France = 8 PM US ET (audience is US), via TikTok Studio Schedule, desktop upload with HD on.
+- **4K sources** (the owner's Muse agent uploads them to the DOAC Drive folder, sometimes as 500 MB `part.000…` pieces in a
+  `*_parts_temp` subfolder: download each with `drive.usercontent.google.com/download?id=<id>&export=download&confirm=t`
+  and `cat` them in order; never run the notebook that comes with them). prep3 detects a ≥2000 px tall source and crops
+  the 9:16 window from native pixels (1215 px wide) then downscales to 1080x1920: real detail instead of upscaling a
+  608 px crop (fixes TikTok's "enhance resolution" warning). build_src: `SRC_CRF=14` for 4K sources (disk).
+- YouTube cannot be downloaded from the cloud session (googlevideo needs a residential IP; "Sign in to confirm you're not a bot").
+- Drive copies for "Podcast clips motion head" must be < 7 MB (connector limit): size-targeted 2-pass x264, 540p for > 2 min clips.

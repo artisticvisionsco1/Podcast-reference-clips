@@ -12,6 +12,10 @@ FPS = int(sys.argv[sys.argv.index('--fps') + 1]) if '--fps' in sys.argv else 24;
 os.makedirs(f"{out}/frames", exist_ok=True)
 USE_SR = "--sr" in sys.argv
 CLEAN = "deblock=filter=weak:block=8:alpha=0.06:beta=0.04:gamma=0.04:delta=0.04,hqdn3d=1.2:1.0:3:3"
+# 4K sources (owner 2026-12-30, TikTok "enhance resolution" warning): read native pixels and crop the 9:16 window from
+# them (1215 px wide at 2160p) then DOWNscale to 1080x1920, instead of upscaling a 608 px crop of a 1080p decode.
+_h = int(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=height", "-of", "csv=p=0", src], capture_output=True, text=True).stdout.split()[0])
+R = 2 if _h >= 2000 else 1
 RANGES = [tuple(map(float, r.split("-"))) for r in sys.argv[sys.argv.index("--sr-ranges") + 1].split(",")] if "--sr-ranges" in sys.argv else None
 
 def frames(vf, w, h):
@@ -79,11 +83,16 @@ def sr(img):
     o = sess.run(None, {iname: inp.transpose(2, 0, 1)[None]})[0][0].transpose(1, 2, 0)
     return cv2.cvtColor((np.clip(o, 0, 1) * 255).astype(np.uint8), cv2.COLOR_RGB2BGR)
 START = int(sys.argv[sys.argv.index("--from") + 1]) if "--from" in sys.argv else 0   # resume
-for i, f in enumerate(frames("null" if USE_SR else CLEAN, SW, SH)):
+for i, f in enumerate(frames("null" if (USE_SR or R > 1) else CLEAN, SW * R, SH * R)):
     if i >= N: break
     if i < START: continue
-    x0 = int(round(centre[i] * SW - CW / 2)); crop = np.ascontiguousarray(f[:, x0:x0 + CW])
-    up = cv2.resize(crop, (1080, 1920), interpolation=cv2.INTER_LANCZOS4)
+    if R > 1:  # native 4K crop, downscaled: real detail, no upscale
+        x0r = int(round(centre[i] * SW * R - CW * R / 2)); crop4 = np.ascontiguousarray(f[:, x0r:x0r + CW * R])
+        up = cv2.resize(crop4, (1080, 1920), interpolation=cv2.INTER_AREA); x0 = x0r // R
+        crop = cv2.resize(crop4, (CW, SH), interpolation=cv2.INTER_AREA)
+    else:
+        x0 = int(round(centre[i] * SW - CW / 2)); crop = np.ascontiguousarray(f[:, x0:x0 + CW])
+        up = cv2.resize(crop, (1080, 1920), interpolation=cv2.INTER_LANCZOS4)
     t = i / FPS
     if USE_SR and fbox[i] and (RANGES is None or any(a - .3 <= t <= b + .3 for a, b in RANGES)):
         fx, fy, s = fbox[i]; fx -= x0
